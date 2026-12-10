@@ -70,7 +70,7 @@ label{display:block;margin-top:16px;font-size:13px;font-weight:500;color:var(--m
 </head>
 <body>
 <main>
-<header><div><h1>StreakReport</h1><small id="today"></small></div><button id="sos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v4l3 2"/></svg>Urge help</button></header>
+<header><div><h1>StreakReport</h1><small id="today"></small></div><div style="display:flex;gap:8px"><button id="lang" style="padding:7px 12px;border-radius:99px"></button><button id="sos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v4l3 2"/></svg>Urge help</button></div></header>
 
 <div class="tab" data-tab="home">
   <section class="card">
@@ -154,7 +154,7 @@ label{display:block;margin-top:16px;font-size:13px;font-weight:500;color:var(--m
 
 <div class="sheet" id="lock" hidden><div>
   <h2>Enter PIN</h2><input type="password" inputmode="numeric" id="pinIn" autocomplete="off">
-  <div class="row"><button id="forgot">Forgot PIN</button><button class="primary" id="unlock">Unlock</button></div>
+  <div class="row"><button class="primary" id="unlock">Unlock</button></div>
 </div></div>
 <script>
 const KEY='streakreport.v1', $=id=>document.getElementById(id);
@@ -165,6 +165,27 @@ const parse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,1
 const clean=o=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&(v==='c'||v==='x')));
 let data={};try{data=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 let now,view;
+// ---------- language ----------
+let lang='en';try{if(localStorage.getItem('streakreport.lang')==='bn')lang='bn'}catch(e){}
+const T=(en,bn)=>lang==='bn'?bn:en;
+const BNT={
+'Urge help':'সাহায্য','Current streak':'চলমান স্ট্রিক','days':'দিন','Clean today':'আজ ক্লিন','Relapsed':'রিল্যাপ্স','Tap a date to switch between clean, relapse and empty.':'তারিখে ট্যাপ করলে ক্লিন, রিল্যাপ্স বা খালি হবে।',
+'Your patterns':'আপনার প্যাটার্ন','Streak trend':'স্ট্রিকের ওঠানামা','last 30 days':'শেষ ৩০ দিন','Last 6 months':'শেষ ৬ মাস','Clean':'ক্লিন','Relapse':'রিল্যাপ্স','No entry':'খালি','Clean rate by month':'মাস অনুযায়ী ক্লিন','Clean rate by weekday':'বার অনুযায়ী ক্লিন','Milestones':'অর্জন',
+'Log a relapse':'রিল্যাপ্স লিখুন','Log a resisted urge':'সামলানোর কথা লিখুন','Urge help plan':'ইচ্ছা সামলানোর প্ল্যান','Your actions and a message to yourself':'কী করবেন, আর নিজের জন্য বার্তা','PIN lock':'PIN লক','Keep others out of this page':'অন্য কেউ যেন খুলতে না পারে','Export backup':'ব্যাকআপ নামান','Save days and notes to a file':'দিন ও নোট ফাইলে রাখুন','Import backup':'ব্যাকআপ ফিরিয়ে আনুন','Restore from a file':'ফাইল থেকে ফেরত আনুন','Your data stays in this browser only.':'আপনার তথ্য শুধু এই ব্রাউজারেই থাকে।',
+'Today':'আজ','Insights':'বিশ্লেষণ','Notes':'নোট','Settings':'সেটিংস','Date':'তারিখ','Time (leave empty if unsure)':'সময় (মনে না থাকলে খালি রাখুন)','Where were you?':'কোথায় ছিলেন?','How did you feel before?':'আগে কেমন লাগছিল?','What started it?':'কী থেকে শুরু হলো?','What helped?':'কোনটা কাজে লাগল?','Your note':'আপনার কথা','Next time I will':'পরেরবার আমি যা করব','Skip':'বাদ দিন','Save':'সেভ',
+'Pause for 10 minutes':'১০ মিনিট থামুন','An urge rises and then fades. Do one of these now.':'ইচ্ছাটা বাড়ে, আবার কমে যায়। এখন এর একটি করুন।','Close':'বন্ধ করুন','I got through it':'সামলে নিয়েছি','Actions, one per line':'কী কী করবেন (প্রতি লাইনে একটি)','Message to yourself for a hard moment':'কঠিন মুহূর্তের জন্য নিজেকে বার্তা','Cancel':'বাতিল','Enter PIN':'PIN দিন','Unlock':'খুলুন',
+'Room':'ঘর','Bed':'বিছানা','Bathroom':'বাথরুম','Study desk':'পড়ার টেবিল','Outside':'বাইরে','Stressed':'টেনশন','Lonely':'একা লাগা','Bored':'বোর লাগা','Tired':'ক্লান্ত','Angry':'রাগ','Low':'মন খারাপ','Could not sleep':'ঘুম আসছিল না','Fine':'স্বাভাবিক','Phone at night':'রাতে ফোন','Social media':'সোশ্যাল মিডিয়া','Idle time':'অলস সময়','Study pressure':'পড়ার চাপ','Argument':'ঝগড়া','Staying up late':'রাত জাগা','Something else':'অন্য কিছু','Leave the room':'ঘর থেকে বের হোন','Put the phone away':'ফোন দূরে রাখুন','Make wudu':'ওযু করুন','Walk or exercise':'হাঁটুন বা ব্যায়াম করুন','Call someone':'কাউকে ফোন করুন'};
+const tv=v=>lang==='bn'&&Object.hasOwn(BNT,v)?BNT[v]:v;
+const LOC=()=>T('en-GB','bn-BD-u-nu-latn');
+const texts=[];
+{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const en=n.nodeValue.trim();if(Object.hasOwn(BNT,en))texts.push([n,n.nodeValue,en])}}
+function applyLang(){
+  document.documentElement.lang=lang;
+  texts.forEach(([n,raw,en])=>n.nodeValue=raw.replace(en,tv(en)));
+  $('fNote').placeholder=T('What happened, and how do you feel now?','কী হয়েছিল, এখন কেমন লাগছে?');
+  $('lang').textContent=T('বাংলা','English');
+}
+
 function tick(){const d=new Date();now=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12)}
 tick();view=new Date(now.getFullYear(),now.getMonth(),1,12);
 
@@ -181,25 +202,25 @@ function runs(){
 const pct=(a,b)=>b?Math.round(a*100/b):0;
 const barRow=(label,c,n)=>`<div class="bar"><span>${label}</span><s><i style="width:${pct(c,n)}%"></i></s><span>${n?pct(c,n)+'%':'–'}</span></div>`;
 
-const fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
-const days_=n=>n+(n===1?' day':' days');
+const fmt=(d,o)=>d.toLocaleDateString(LOC(),o);
+const days_=n=>n+T(n===1?' day':' days',' দিন');
 function render(){
   const {out,best,cur}=runs(),t=key(now),entries=Object.entries(data).filter(([k])=>k<=t);
   $('today').textContent=fmt(now,{weekday:'long',day:'numeric',month:'long'});
   $('cur').textContent=cur;
   $('meter').style.width=(best?cur*100/best:0)+'%';
-  $('msg').textContent=!entries.length?'Mark today, or tap past dates in the calendar.':cur&&cur>=best?'This is your best streak so far.':cur?`${days_(best-cur+1)} to beat your best of ${best}.`:`Best streak: ${days_(best)}. The next clean day starts a new one.`;
+  $('msg').textContent=!entries.length?T('Mark today, or tap past dates in the calendar.','আজকের দিন বসান, বা ক্যালেন্ডারে আগের তারিখে ট্যাপ করুন।'):cur&&cur>=best?T('This is your best streak so far.','এটাই এখন পর্যন্ত আপনার সেরা স্ট্রিক।'):cur?T(`${days_(best-cur+1)} to beat your best of ${best}.`,`সেরা ${best} দিন পার করতে আর ${best-cur+1} দিন।`):T(`Best streak: ${days_(best)}. The next clean day starts a new one.`,`সেরা স্ট্রিক ${best} দিন। পরের ক্লিন দিন থেকে নতুন শুরু।`);
   $('ok').classList.toggle('on',data[t]==='c');$('no').classList.toggle('on',data[t]==='x');
   const mon=add(now,-((now.getDay()+6)%7));
   $('strip').innerHTML=Array.from({length:7},(_,i)=>{const d=add(mon,i),k=key(d),v=data[k];return`<div class="${k===t?'t':''}"><small>${fmt(d,{weekday:'narrow'})}</small><b class="${v||''}">${v==='c'?'✓':v==='x'?'✕':''}</b></div>`}).join('');
 
   const mk=t.slice(0,7),inM=entries.filter(([k])=>k.startsWith(mk)),total=entries.filter(([,v])=>v==='c').length;
-  $('tiles').innerHTML=[['Best',best,'days'],['This month',inM.filter(([,v])=>v==='c').length+'/'+now.getDate(),'clean days'],['Success',pct(total,entries.length)+'%','of entries']]
+  $('tiles').innerHTML=[[T('Best','সেরা'),best,T('days','দিন')],[T('This month','এই মাস'),inM.filter(([,v])=>v==='c').length+'/'+now.getDate(),T('clean days','দিন ক্লিন')],[T('Success','সফলতা'),pct(total,entries.length)+'%',T('of entries','লেখা দিনের')]]
     .map(([a,b,c])=>`<div><small>${a}</small><b>${b}</b><small>${c}</small></div>`).join('');
 
   $('month').textContent=fmt(view,{month:'long',year:'numeric'});
   const y=view.getFullYear(),m=view.getMonth(),len=new Date(y,m+1,0).getDate();
-  $('cal').innerHTML=['S','M','T','W','T','F','S'].map(d=>`<small>${d}</small>`).join('')+'<span></span>'.repeat(view.getDay())+
+  $('cal').innerHTML=T(['S','M','T','W','T','F','S'],['র','সো','ম','বু','বৃ','শু','শ']).map(d=>`<small>${d}</small>`).join('')+'<span></span>'.repeat(view.getDay())+
     Array.from({length:len},(_,i)=>{const d=new Date(y,m,i+1,12),k=key(d);return`<button data-k="${k}" class="${data[k]||''} ${k===t?'t':''}" ${d>now?'disabled':''} aria-label="${k} ${data[k]==='c'?'clean':data[k]==='x'?'relapse':'no entry'}">${i+1}</button>`}).join('');
   $('next').disabled=y===now.getFullYear()&&m===now.getMonth();
 
@@ -212,8 +233,8 @@ function render(){
 
   let h='';for(let d=add(now,-now.getDay()-25*7);d<=now;d=add(d,1))h+=`<i class="${data[key(d)]||''}" title="${key(d)}"></i>`;
   $('heat').innerHTML=h;$('heat').scrollLeft=999;
-  $('months').innerHTML=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1,12),p=key(d).slice(0,7),l=entries.filter(([k])=>k.startsWith(p));return barRow(fmt(d,{month:'short'}).slice(0,3),l.filter(([,v])=>v==='c').length,l.length)}).join('');
-  $('week').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((n,i)=>{const l=entries.filter(([k])=>parse(k).getDay()===i);return barRow(n,l.filter(([,v])=>v==='c').length,l.length)}).join('');
+  $('months').innerHTML=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1,12),p=key(d).slice(0,7),l=entries.filter(([k])=>k.startsWith(p));return barRow(fmt(d,{month:'short'}),l.filter(([,v])=>v==='c').length,l.length)}).join('');
+  $('week').innerHTML=T(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি']).map((n,i)=>{const l=entries.filter(([k])=>parse(k).getDay()===i);return barRow(n,l.filter(([,v])=>v==='c').length,l.length)}).join('');
   $('badges').innerHTML=[3,7,14,30,90,365].map(n=>`<div class="${best>=n?'on':''}">${n}</div>`).join('');
   renderNotes();
 }
@@ -237,12 +258,12 @@ let log=cleanLog(read(LKEY,[])), cfg=read(SKEY,{});
 const acts=()=>arr(cfg.acts).length?cfg.acts:ACTS;
 
 let type='fall';
-function chips(id,list){$(id).innerHTML=list.map(x=>`<button type="button" aria-pressed="false">${esc(x)}</button>`).join('')}
-const picked=id=>[...$(id).querySelectorAll('.on')].map(b=>b.textContent);
+function chips(id,list){$(id).innerHTML=list.map(x=>`<button type="button" aria-pressed="false" data-v="${esc(x)}">${esc(tv(x))}</button>`).join('')}
+const picked=id=>[...$(id).querySelectorAll('.on')].map(b=>b.dataset.v);
 function openForm(t,date){
   tick();type=t;const n=new Date();
-  $('fTitle').textContent=t==='fall'?'Log a relapse':'Log a resisted urge';
-  $('fSub').textContent=t==='fall'?'This is for understanding the pattern, not for blame.':'Well done. Note what worked.';
+  $('fTitle').textContent=tv(t==='fall'?'Log a relapse':'Log a resisted urge');
+  $('fSub').textContent=t==='fall'?T('This is for understanding the pattern, not for blame.','এটা নিজেকে দোষ দিতে নয়, প্যাটার্ন বোঝার জন্য।'):T('Well done. Note what worked.','দারুণ। কোনটা কাজে লাগল লিখে রাখুন।');
   $('fDate').value=date||key(now);$('fDate').max=key(now);
   $('fTime').value=(date&&date!==key(now))?'':pad(n.getHours())+':'+pad(n.getMinutes());
   chips('fPlace',PLACES);chips('fFeel',FEEL);chips('fTrig',TRIG);chips('fAct',acts());
@@ -253,15 +274,15 @@ $('form').addEventListener('click',e=>{if(e.target.closest('.chips'))if(e.target
 $('fCancel').onclick=()=>$('form').hidden=true;
 $('fSave').onclick=()=>{
   const date=$('fDate').value;tick();
-  if(!date||date>key(now))return alert('Choose a valid date.');
+  if(!date||date>key(now))return alert(T('Choose a valid date.','সঠিক তারিখ দিন।'));
   log.push({id:newId(),type,date,time:$('fTime').value,place:picked('fPlace'),feel:picked('fFeel'),trig:picked('fTrig'),act:type==='urge'?picked('fAct'):[],note:$('fNote').value.trim(),plan:$('fPlan').value.trim()});
   write(LKEY,log);$('form').hidden=true;
   if(type==='fall')set(date,'x');else render();
 };
 
 // ---------- pattern analysis (all on this device) ----------
-const DAYN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const SLOT=['12 AM – 6 AM','6 AM – 12 PM','12 PM – 6 PM','6 PM – 12 AM'];
+const dayName=i=>T(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'])[i];
+const slotName=i=>T(['12 AM – 6 AM','6 AM – 12 PM','12 PM – 6 PM','6 PM – 12 AM'],['রাত 12টা – ভোর 6টা','সকাল 6টা – দুপুর 12টা','দুপুর 12টা – সন্ধ্যা 6টা','সন্ধ্যা 6টা – রাত 12টা'])[i];
 const gapDays=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const count=list=>{const m={};list.forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
 function analyse(){
@@ -272,47 +293,47 @@ function analyse(){
   const gaps=falls.slice(1).map((k,i)=>gapDays(falls[i],k));
   if(gaps.length>=4){
     const g=[...gaps].sort((a,b)=>a-b),q=p=>g[Math.round((g.length-1)*p)],lo=q(.25),hi=q(.75),since=gapDays(falls[falls.length-1],t);
-    row('Typical cycle',lo===hi?'Every '+days_(lo):`Every ${lo}–${hi} days`,`${days_(since)} since the last relapse`);
-    if(since>=lo&&since<=hi&&since>0)out.risk.push('you are in your usual cycle window');
+    row(T('Typical cycle','সাধারণ চক্র'),T(lo===hi?'Every '+days_(lo):`Every ${lo}–${hi} days`,(lo===hi?lo:lo+'–'+hi)+' দিন পরপর'),T(`${days_(since)} since the last relapse`,`শেষ রিল্যাপ্সের পর ${since} দিন`));
+    if(since>=lo&&since<=hi&&since>0)out.risk.push(T('you are in your usual cycle window','আপনার চক্রের সময় চলছে'));
     const chain=gaps.filter(x=>x<=2).length;
-    if(chain>=3&&chain/gaps.length>=.4){row('Repeat relapses',pct(chain,gaps.length)+'% within 2 days','Take extra care for 2 days after one',1);if(since>0&&since<=2)out.risk.push('a relapse was recent')}
+    if(chain>=3&&chain/gaps.length>=.4){row(T('Repeat relapses','পরপর রিল্যাপ্স'),T(pct(chain,gaps.length)+'% within 2 days',pct(chain,gaps.length)+'% হয় 2 দিনের মধ্যে'),T('Take extra care for 2 days after one','একবার হলে পরের 2 দিন বেশি সাবধান'),1);if(since>0&&since<=2)out.risk.push(T('a relapse was recent','কিছুদিন আগেই রিল্যাপ্স হয়েছে'))}
   }
   if(falls.length>=5){
     const base=falls.length/marked.length;
-    const w=DAYN.map((n,i)=>{const m=marked.filter(k=>parse(k).getDay()===i),f=m.filter(k=>data[k]==='x').length;return{i,n,f,r:m.length?f/m.length:0}}).filter(x=>x.f>=3&&x.r>=base*1.5).sort((a,b)=>b.r-a.r)[0];
-    if(w){row('Hardest day',w.n,`${Math.round(w.r*100)}% relapse rate, ${Math.round(base*100)}% on average`,1);if(now.getDay()===w.i)out.risk.push(`it is ${w.n}`)}
+    const w=[0,1,2,3,4,5,6].map(i=>{const n=dayName(i),m=marked.filter(k=>parse(k).getDay()===i),f=m.filter(k=>data[k]==='x').length;return{i,n,f,r:m.length?f/m.length:0}}).filter(x=>x.f>=3&&x.r>=base*1.5).sort((a,b)=>b.r-a.r)[0];
+    if(w){row(T('Hardest day','কঠিন বার'),w.n,T(`${Math.round(w.r*100)}% relapse rate, ${Math.round(base*100)}% on average`,`এই বারে ${Math.round(w.r*100)}%, গড়ে ${Math.round(base*100)}%`),1);if(now.getDay()===w.i)out.risk.push(T(`it is ${w.n}`,`আজ ${w.n}`))}
   }
   const timed=notes.filter(e=>e.time);
   if(timed.length>=4){
     const c=[0,0,0,0];timed.forEach(e=>c[Math.floor(+e.time.slice(0,2)/6)]++);const i=c.indexOf(Math.max(...c));
-    if(c[i]>=3&&c[i]/timed.length>=.4){row('High-risk time',SLOT[i],`${c[i]} of ${timed.length} relapses`,1);if(Math.floor(new Date().getHours()/6)===i)out.risk.push('this is your high-risk time')}
+    if(c[i]>=3&&c[i]/timed.length>=.4){row(T('High-risk time','ঝুঁকির সময়'),slotName(i),T(`${c[i]} of ${timed.length} relapses`,`${timed.length}টির মধ্যে ${c[i]}টি`),1);if(Math.floor(new Date().getHours()/6)===i)out.risk.push(T('this is your high-risk time','এটা আপনার ঝুঁকির সময়'))}
   }
-  if(notes.length>=3)[['trig','Common trigger'],['feel','Common feeling before'],['place','Common place']].forEach(([f,label])=>{
+  if(notes.length>=3)[['trig',T('Common trigger','সাধারণ ট্রিগার')],['feel',T('Common feeling before','আগে যেমন লাগে')],['place',T('Common place','সাধারণ জায়গা')]].forEach(([f,label])=>{
     const top=count(notes.flatMap(e=>[...new Set(e[f])])).filter(([,n])=>n>=2&&n/notes.length>=.4).slice(0,3);
-    if(top.length)row(label,top.map(([x])=>x).join(', '),top.map(([,n])=>`${n} of ${notes.length}`).join(', ')+' relapses');
+    if(top.length)row(label,top.map(([x])=>tv(x)).join(', '),top.map(([,n])=>`${n}/${notes.length}`).join(', ')+T(' relapses',' রিল্যাপ্সে'));
   });
   const helped=count(urges.flatMap(e=>e.act)).slice(0,3);
-  if(helped.length)row('What helps you',helped.map(([x])=>x).join(', '),'From urges you resisted');
-  if(urges.length)row('Urges resisted',urges.length);
+  if(helped.length)row(T('What helps you','যা কাজে লাগে'),helped.map(([x])=>tv(x)).join(', '),T('From urges you resisted','আপনার সামলানো ঘটনা থেকে'));
+  if(urges.length)row(T('Urges resisted','ইচ্ছা সামলেছেন'),urges.length+T('',' বার'));
   const win=(a,b)=>{const m=marked.filter(k=>{const d=gapDays(k,t);return d>=a&&d<b});return{n:m.length,r:pct(m.filter(k=>data[k]==='c').length,m.length)}};
   const cur=win(0,30),prev=win(30,60);
-  if(cur.n>=10&&prev.n>=10)row('Last 30 days',cur.r+'% clean',`Previous 30 days: ${prev.r}%`,cur.r<prev.r);
+  if(cur.n>=10&&prev.n>=10)row(T('Last 30 days','শেষ ৩০ দিন'),cur.r+T('% clean','% ক্লিন'),T(`Previous 30 days: ${prev.r}%`,`আগের ৩০ দিনে ${prev.r}%`),cur.r<prev.r);
   const list=[];let from=null,len=0,last;
   for(let d=new Date(now.getFullYear(),now.getMonth(),1,12);d<=now;d=add(d,1)){
     if(data[key(d)]==='c'){if(!len)from=d.getDate();len++;last=d.getDate()}else if(len){list.push([from,last,len]);len=0}
   }
   if(len)list.push([from,last,len]);
-  if(list.length)row('Streaks this month',list.map(x=>x[2]).join(', ')+' days',`Average ${+(list.reduce((s,x)=>s+x[2],0)/list.length).toFixed(1)} days. Dates: ${list.map(([a,b])=>a===b?a:a+'–'+b).join(', ')}`);
+  if(list.length)row(T('Streaks this month','এই মাসের স্ট্রিকগুলো'),list.map(x=>x[2]).join(', ')+T(' days',' দিন'),T('Average ','গড় ')+(+(list.reduce((s,x)=>s+x[2],0)/list.length).toFixed(1))+T(' days. Dates: ',' দিন। তারিখ: ')+list.map(([a,b])=>a===b?a:a+'–'+b).join(', '));
   return out;
 }
 function renderNotes(){
-  const a=analyse(),risk=a.risk.length?`<div class="alert"><b>Take extra care today</b>${a.risk.join(', ').replace(/^./,c=>c.toUpperCase())}.</div>`:'';
+  const a=analyse(),risk=a.risk.length?`<div class="alert"><b>${T('Take extra care today','আজ একটু সাবধান থাকুন')}</b>${a.risk.join(', ').replace(/^./,c=>c.toUpperCase())}.</div>`:'';
   $('riskHome').innerHTML=$('riskIns').innerHTML=risk;
   $('insights').innerHTML=a.rows.map(r=>`<div class="kv ${r.warn?'warn':''}"><span>${r.label}</span><b>${esc(r.value)}</b>${r.sub?`<small>${esc(r.sub)}</small>`:''}</div>`).join('')+
-    `<p class="mute" style="margin-top:12px">${a.falls<5?`Cycle detection needs at least 5 relapse days (you have ${a.falls}). Notes unlock time and trigger patterns.`:'Calculated from your own entries. It is not a prediction.'}</p>`;
-  $('list').innerHTML=[...log].sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time)).slice(0,30).map(e=>`<div class="item"><header><div><b class="${e.type==='fall'?'x':'u'}">${e.type==='fall'?'Relapse':'Urge resisted'}</b> <small>${fmt(parse(e.date),{day:'numeric',month:'short'})} ${e.time}</small></div><button data-del="${esc(e.id)}">Delete</button></header><small>${esc([...e.place,...e.feel,...e.trig,...e.act].join(', '))}</small>${e.note?`<p>${esc(e.note)}</p>`:''}${e.plan?`<p class="mute">Next time: ${esc(e.plan)}</p>`:''}</div>`).join('')||'<p class="empty">No notes yet. Writing down what happened makes patterns easier to find.</p>';
+    `<p class="mute" style="margin-top:12px">${a.falls<5?T(`Cycle detection needs at least 5 relapse days (you have ${a.falls}). Notes unlock time and trigger patterns.`,`চক্র ধরতে অন্তত 5টি রিল্যাপ্সের দিন লাগবে (এখন ${a.falls}টি)। নোট লিখলে সময় ও ট্রিগারও ধরা যাবে।`):T('Calculated from your own entries. It is not a prediction.','আপনার লেখা তথ্যের হিসাব, ভবিষ্যদ্বাণী নয়।')}</p>`;
+  $('list').innerHTML=[...log].sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time)).slice(0,30).map(e=>`<div class="item"><header><div><b class="${e.type==='fall'?'x':'u'}">${e.type==='fall'?tv('Relapse'):T('Urge resisted','সামলেছেন')}</b> <small>${fmt(parse(e.date),{day:'numeric',month:'short'})} ${e.time}</small></div><button data-del="${esc(e.id)}">${T('Delete','মুছুন')}</button></header><small>${esc([...e.place,...e.feel,...e.trig,...e.act].map(tv).join(', '))}</small>${e.note?`<p>${esc(e.note)}</p>`:''}${e.plan?`<p class="mute">${T('Next time: ','পরেরবার: ')}${esc(e.plan)}</p>`:''}</div>`).join('')||`<p class="empty">${T('No notes yet. Writing down what happened makes patterns easier to find.','এখনো কোনো নোট নেই। কী হয়েছিল লিখলে প্যাটার্ন ধরা সহজ হয়।')}</p>`;
 }
-$('list').onclick=e=>{const id=e.target.dataset.del;if(id&&confirm('Delete this note?')){log=log.filter(x=>x.id!==id);write(LKEY,log);render()}};
+$('list').onclick=e=>{const id=e.target.dataset.del;if(id&&confirm(T('Delete this note?','নোটটি মুছবেন?'))){log=log.filter(x=>x.id!==id);write(LKEY,log);render()}};
 $('addFall').onclick=()=>openForm('fall');$('addUrge').onclick=()=>openForm('urge');
 
 // ---------- SOS ----------
@@ -320,29 +341,28 @@ let timer;
 const stop=()=>{clearInterval(timer);$('help').hidden=true};
 $('sos').onclick=()=>{
   const end=Date.now()+6e5,show=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$('clock').textContent=Math.floor(s/60)+':'+pad(s%60)};
-  $('acts').innerHTML=acts().map(x=>`<div class="kv">${esc(x)}</div>`).join('');
-  $('letter').textContent=str(cfg.letter)||'This moment will pass. You have got through it before.';
+  $('acts').innerHTML=acts().map(x=>`<div class="kv">${esc(tv(x))}</div>`).join('');
+  $('letter').textContent=str(cfg.letter)||T('This moment will pass. You have got through it before.','এই মুহূর্তটা কেটে যাবে। আপনি আগেও পেরেছেন।');
   clearInterval(timer);show();timer=setInterval(show,500);$('help').hidden=false;$('help').scrollTop=0;
 };
 $('hClose').onclick=stop;$('hDone').onclick=()=>{stop();openForm('urge')};
-$('planBtn').onclick=()=>{$('pActs').value=acts().join('\n');$('pLetter').value=str(cfg.letter);$('planSheet').hidden=false};
+$('planBtn').onclick=()=>{$('pActs').value=acts().map(tv).join('\n');$('pLetter').value=str(cfg.letter);$('planSheet').hidden=false};
 $('pCancel').onclick=()=>$('planSheet').hidden=true;
-$('pSave').onclick=()=>{cfg.acts=$('pActs').value.split('\n').map(x=>x.trim()).filter(Boolean);cfg.letter=$('pLetter').value.trim();write(SKEY,cfg);$('planSheet').hidden=true};
+$('pSave').onclick=()=>{const en=Object.fromEntries(Object.entries(BNT).map(([a,b])=>[b,a]));cfg.acts=$('pActs').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>en[x]||x);cfg.letter=$('pLetter').value.trim();write(SKEY,cfg);$('planSheet').hidden=true};
 
 // ---------- PIN (a screen lock, not encryption) ----------
 const hash=async v=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('streakreport:'+v)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 function lock(){if(!cfg.pin)return;$('lock').hidden=false;document.querySelectorAll('main,.bottom,.sheet:not(#lock)').forEach(x=>x.style.visibility='hidden');$('pinIn').value=''}
 function open_(){$('lock').hidden=true;document.querySelectorAll('main,.bottom,.sheet').forEach(x=>x.style.visibility='')}
-$('unlock').onclick=async()=>{if(await hash($('pinIn').value)===cfg.pin)open_();else{alert('Wrong PIN');$('pinIn').value=''}};
+$('unlock').onclick=async()=>{if(await hash($('pinIn').value)===cfg.pin)open_();else{alert(T('Wrong PIN','ভুল PIN'));$('pinIn').value=''}};
 $('pinIn').onkeydown=e=>{if(e.key==='Enter')$('unlock').click()};
-$('forgot').onclick=()=>{if(confirm('Without the PIN, all data must be erased. Erase everything?')){[KEY,LKEY,SKEY].forEach(k=>localStorage.removeItem(k));location.reload()}};
 $('pinBtn').onclick=async()=>{
-  const v=prompt(cfg.pin?'New PIN (leave empty to turn the lock off)':'Enter a 4–8 digit PIN');
+  const v=prompt(cfg.pin?T('New PIN (leave empty to turn the lock off)','নতুন PIN দিন (লক বন্ধ করতে খালি রাখুন)'):T('Enter a 4–8 digit PIN. It cannot be recovered.','৪–৮ সংখ্যার PIN দিন। ভুলে গেলে ফেরত পাওয়া যাবে না।'));
   if(v===null)return;
-  if(v===''){delete cfg.pin;write(SKEY,cfg);return alert('PIN lock is off.')}
-  if(!/^\d{4,8}$/.test(v))return alert('Use 4 to 8 digits.');
-  if(prompt('Enter the PIN again')!==v)return alert('The PINs did not match.');
-  cfg.pin=await hash(v);write(SKEY,cfg);alert('PIN lock is on.');
+  if(v===''){delete cfg.pin;write(SKEY,cfg);return alert(T('PIN lock is off.','PIN লক বন্ধ।'))}
+  if(!/^\d{4,8}$/.test(v))return alert(T('Use 4 to 8 digits.','4 থেকে 8টি সংখ্যা দিন।'));
+  if(prompt(T('Enter the PIN again','আবার PIN দিন'))!==v)return alert(T('The PINs did not match.','দুইবার মেলেনি।'));
+  cfg.pin=await hash(v);write(SKEY,cfg);alert(T('PIN lock is on.','PIN লক চালু।'));
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
 
@@ -351,6 +371,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-go]').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
   scrollTo(0,0);$('heat').scrollLeft=999;
 });
+$('lang').onclick=()=>{lang=lang==='en'?'bn':'en';try{localStorage.setItem('streakreport.lang',lang)}catch(e){}applyLang();render()};
 $('ok').onclick=()=>{tick();const t=key(now);set(t,data[t]==='c'?'':'c')};
 $('no').onclick=()=>{tick();const t=key(now),was=data[t]==='x';set(t,was?'':'x');if(!was)openForm('fall')};
 $('cal').onclick=e=>{const k=e.target.dataset.k;if(k)set(k,!data[k]?'c':data[k]==='c'?'x':'')};
@@ -362,7 +383,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 data={...data,...d};log=[...new Map([...log,...l].map(e=>[e.id,e])).values()];write(LKEY,log);
 if(arr(j.acts).length&&!cfg.acts)cfg.acts=arr(j.acts);if(str(j.letter)&&!cfg.letter)cfg.letter=str(j.letter);write(SKEY,cfg);save()}catch(x){alert('This is not a StreakReport backup.')}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render()}});
-render();lock();
+applyLang();render();lock();
 </script>
 </body>
 </html>
