@@ -32,6 +32,11 @@ button:disabled{opacity:.35;cursor:default}
 .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .tiles div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .tiles b{display:block;font-size:21px;font-weight:700}
+.checkgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.checkgrid label{margin:0}.checkgrid input,.checkgrid select{margin-top:5px}
+select{width:100%;font:15px Roboto,system-ui,sans-serif;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px}
+select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.riskfactors{margin:10px 0 0 18px}.riskfactors li{margin-top:5px}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.nav h2{margin:0}.nav button{width:34px;height:34px;padding:0;font-size:18px}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
 .grid button{aspect-ratio:1;padding:0;border:0}
@@ -82,6 +87,21 @@ label{display:block;margin-top:16px;font-size:13px;font-weight:500;color:var(--m
     <div class="row"><button id="ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Clean today</button><button id="no"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Relapsed</button></div>
   </section>
   <div id="riskHome"></div>
+  <section class="card">
+    <h2>Daily check-in <small>about 20 seconds</small></h2>
+    <div class="checkgrid">
+      <label>Sleep (hours)<input id="ciSleep" type="number" min="0" max="24" step="0.5" inputmode="decimal"></label>
+      <label>Stress (1–5)<select id="ciStress"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label>Mood (1 low – 5 good)<select id="ciMood"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label>Alone today?<select id="ciAlone"><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <label>Phone at night?<select id="ciPhone"><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <label>Exam pressure?<select id="ciExam"><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <label>Hardest time tomorrow?<select id="ciTime"><option value="unknown">Not sure</option><option value="0">12 AM – 6 AM</option><option value="1">6 AM – 12 PM</option><option value="2">12 PM – 6 PM</option><option value="3">6 PM – 12 AM</option></select></label>
+    </div>
+    <div class="row"><button id="saveCheckin" class="primary">Save check-in</button><button id="reminder">Add calendar reminder</button></div>
+    <small id="checkinStatus"></small>
+    <p class="mute" style="margin-top:8px">Download a daily 9 PM calendar reminder and import it into your calendar. A closed website cannot send its own notification.</p>
+  </section>
   <section class="tiles" id="tiles"></section>
   <section class="card">
     <div class="nav"><button id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button id="next" aria-label="Next month">›</button></div>
@@ -111,6 +131,14 @@ label{display:block;margin-top:16px;font-size:13px;font-weight:500;color:var(--m
     <button id="pinBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3"/></svg><span>PIN lock<small>Keep others out of this page</small></span></button>
     <button id="exp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Export backup<small>Save days and notes to a file</small></span></button>
     <button id="imp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg><span>Import backup<small>Restore from a file</small></span></button>
+  </section>
+  <section class="card" style="margin-top:12px">
+    <h2>If–then plans</h2>
+    <p class="mute">Add a plan for a situation that may raise your risk.</p>
+    <label>If this applies<select id="planWhen"><option value="alone">I am alone</option><option value="phone">I use my phone at night</option><option value="stress">Stress is high</option><option value="sleep">I slept under 6 hours</option><option value="mood">My mood is low</option><option value="exam">I have exam pressure</option></select></label>
+    <label>Then I will<input id="planThen" maxlength="160" placeholder="Put my phone in another room"></label>
+    <div class="row"><button class="primary" id="addPlan">Save plan</button></div>
+    <div id="planList"></div>
   </section>
   <p class="mute">Your data stays in this browser only.</p>
   <input type="file" id="file" accept="application/json,.json" hidden>
@@ -174,7 +202,8 @@ const BNT={
 'Log a relapse':'রিল্যাপ্স লিখুন','Log a resisted urge':'সামলানোর কথা লিখুন','Urge help plan':'ইচ্ছা সামলানোর প্ল্যান','Your actions and a message to yourself':'কী করবেন, আর নিজের জন্য বার্তা','PIN lock':'PIN লক','Keep others out of this page':'অন্য কেউ যেন খুলতে না পারে','Export backup':'ব্যাকআপ নামান','Save days and notes to a file':'দিন ও নোট ফাইলে রাখুন','Import backup':'ব্যাকআপ ফিরিয়ে আনুন','Restore from a file':'ফাইল থেকে ফেরত আনুন','Your data stays in this browser only.':'আপনার তথ্য শুধু এই ব্রাউজারেই থাকে।',
 'Today':'আজ','Insights':'বিশ্লেষণ','Notes':'নোট','Settings':'সেটিংস','Date':'তারিখ','Time (leave empty if unsure)':'সময় (মনে না থাকলে খালি রাখুন)','Where were you?':'কোথায় ছিলেন?','How did you feel before?':'আগে কেমন লাগছিল?','What started it?':'কী থেকে শুরু হলো?','What helped?':'কোনটা কাজে লাগল?','Your note':'আপনার কথা','Next time I will':'পরেরবার আমি যা করব','Skip':'বাদ দিন','Save':'সেভ',
 'Pause for 10 minutes':'১০ মিনিট থামুন','An urge rises and then fades. Do one of these now.':'ইচ্ছাটা বাড়ে, আবার কমে যায়। এখন এর একটি করুন।','Close':'বন্ধ করুন','I got through it':'সামলে নিয়েছি','Actions, one per line':'কী কী করবেন (প্রতি লাইনে একটি)','Message to yourself for a hard moment':'কঠিন মুহূর্তের জন্য নিজেকে বার্তা','Cancel':'বাতিল','Enter PIN':'PIN দিন','Unlock':'খুলুন',
-'Room':'ঘর','Bed':'বিছানা','Bathroom':'বাথরুম','Study desk':'পড়ার টেবিল','Outside':'বাইরে','Stressed':'টেনশন','Lonely':'একা লাগা','Bored':'বোর লাগা','Tired':'ক্লান্ত','Angry':'রাগ','Low':'মন খারাপ','Could not sleep':'ঘুম আসছিল না','Fine':'স্বাভাবিক','Phone at night':'রাতে ফোন','Social media':'সোশ্যাল মিডিয়া','Idle time':'অলস সময়','Study pressure':'পড়ার চাপ','Argument':'ঝগড়া','Staying up late':'রাত জাগা','Something else':'অন্য কিছু','Leave the room':'ঘর থেকে বের হোন','Put the phone away':'ফোন দূরে রাখুন','Make wudu':'ওযু করুন','Walk or exercise':'হাঁটুন বা ব্যায়াম করুন','Call someone':'কাউকে ফোন করুন'};
+'Room':'ঘর','Bed':'বিছানা','Bathroom':'বাথরুম','Study desk':'পড়ার টেবিল','Outside':'বাইরে','Stressed':'টেনশন','Lonely':'একা লাগা','Bored':'বোর লাগা','Tired':'ক্লান্ত','Angry':'রাগ','Low':'মন খারাপ','Could not sleep':'ঘুম আসছিল না','Fine':'স্বাভাবিক','Phone at night':'রাতে ফোন','Social media':'সোশ্যাল মিডিয়া','Idle time':'অলস সময়','Study pressure':'পড়ার চাপ','Argument':'ঝগড়া','Staying up late':'রাত জাগা','Something else':'অন্য কিছু','Leave the room':'ঘর থেকে বের হোন','Put the phone away':'ফোন দূরে রাখুন','Make wudu':'ওযু করুন','Walk or exercise':'হাঁটুন বা ব্যায়াম করুন','Call someone':'কাউকে ফোন করুন',
+'Daily check-in':'প্রতিদিনের চেক-ইন','about 20 seconds':'প্রায় ২০ সেকেন্ড','Sleep (hours)':'ঘুম (ঘণ্টা)','Stress (1–5)':'চাপ (১–৫)','Mood (1 low – 5 good)':'মন (১ খারাপ – ৫ ভালো)','Alone today?':'আজ একা ছিলেন?','Phone at night?':'রাতে ফোন ব্যবহার?','Exam pressure?':'পরীক্ষার চাপ?','Hardest time tomorrow?':'আগামীকাল সবচেয়ে কঠিন সময়?','Not sure':'নিশ্চিত নই','Choose':'বাছুন','Yes':'হ্যাঁ','No':'না','Save check-in':'চেক-ইন সেভ','Add calendar reminder':'ক্যালেন্ডার রিমাইন্ডার যোগ','If–then plans':'যদি–তাহলে পরিকল্পনা','Add a plan for a situation that may raise your risk.':'ঝুঁকি বাড়াতে পারে এমন পরিস্থিতির জন্য পরিকল্পনা লিখুন।','If this applies':'যদি এটি ঘটে','I am alone':'আমি একা','I use my phone at night':'আমি রাতে ফোন ব্যবহার করি','Stress is high':'চাপ বেশি','I slept under 6 hours':'৬ ঘণ্টার কম ঘুমিয়েছি','My mood is low':'মন খারাপ','I have exam pressure':'পরীক্ষার চাপ','Then I will':'তাহলে আমি করব','Save plan':'পরিকল্পনা সেভ','Put my phone in another room':'ফোন অন্য ঘরে রাখব','Download a daily 9 PM calendar reminder and import it into your calendar.':'প্রতিদিন রাত ৯টার রিমাইন্ডার ফাইল নামিয়ে ক্যালেন্ডারে যোগ করুন।','A closed website cannot send its own notification.':'ওয়েবসাইট বন্ধ থাকলে নিজে থেকে notification পাঠাতে পারে না।','Cycle day':'চক্রের দিন','No previous relapse recorded':'আগের রিল্যাপ্সের তথ্য নেই','days since the previous relapse':'দিন আগের রিল্যাপ্সের পর'};
 const tv=v=>lang==='bn'&&Object.hasOwn(BNT,v)?BNT[v]:v;
 const LOC=()=>T('en-GB','bn-BD-u-nu-latn');
 const texts=[];
@@ -183,6 +212,7 @@ function applyLang(){
   document.documentElement.lang=lang;
   texts.forEach(([n,raw,en])=>n.nodeValue=raw.replace(en,tv(en)));
   $('fNote').placeholder=T('What happened, and how do you feel now?','কী হয়েছিল, এখন কেমন লাগছে?');
+  $('planThen').placeholder=tv('Put my phone in another room');
   $('lang').textContent=T('বাংলা','English');
 }
 
@@ -254,8 +284,12 @@ const cleanLog=l=>(Array.isArray(l)?l:[]).filter(e=>e&&(e.type==='fall'||e.type=
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Could not save in this browser. Use Export.')}};
-let log=cleanLog(read(LKEY,[])), cfg=read(SKEY,{});
+let log=cleanLog(read(LKEY,[])), cfg=read(SKEY,{})||{};
+const CKEY='streakreport.checkins.v1';
+const cleanCheckins=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&Number.isFinite(+v.sleep)&&+v.sleep>=0&&+v.sleep<=24&&[1,2,3,4,5].includes(+v.stress)&&[1,2,3,4,5].includes(+v.mood)&&typeof v.alone==='boolean'&&typeof v.phone==='boolean'&&typeof v.exam==='boolean').map(([k,v])=>[k,{sleep:+v.sleep,stress:+v.stress,mood:+v.mood,alone:v.alone,phone:v.phone,exam:v.exam,riskTime:['unknown','0','1','2','3'].includes(String(v.riskTime))?String(v.riskTime):'unknown'}]));
+let checkins=cleanCheckins(read(CKEY,{}));
 const acts=()=>arr(cfg.acts).length?cfg.acts:ACTS;
+const planRules=()=>Array.isArray(cfg.plans)?cfg.plans.filter(p=>p&&['alone','phone','stress','sleep','mood','exam'].includes(p.when)&&typeof p.then==='string').slice(0,20):[];
 
 let type='fall';
 function chips(id,list){$(id).innerHTML=list.map(x=>`<button type="button" aria-pressed="false" data-v="${esc(x)}">${esc(tv(x))}</button>`).join('')}
@@ -326,9 +360,118 @@ function analyse(){
   if(list.length)row(T('Streaks this month','এই মাসের স্ট্রিকগুলো'),list.map(x=>x[2]).join(', ')+T(' days',' দিন'),T('Average ','গড় ')+(+(list.reduce((s,x)=>s+x[2],0)/list.length).toFixed(1))+T(' days. Dates: ',' দিন। তারিখ: ')+list.map(([a,b])=>a===b?a:a+'–'+b).join(', '));
   return out;
 }
+const FEATURE_LABELS={sleep:['Under 6 hours of sleep','৬ ঘণ্টার কম ঘুম'],stress:['High stress','বেশি চাপ'],mood:['Low mood','মন খারাপ'],alone:['Being alone','একা থাকা'],phone:['Phone at night','রাতে ফোন'],exam:['Exam pressure','পরীক্ষার চাপ'],recentFall:['A relapse in the previous 2 days','আগের ২ দিনে রিল্যাপ্স'],cycleWindow:['Usual cycle timing','সাধারণ চক্রের সময়']};
+const featureName=k=>{const day=k.match(/^weekday([0-6])$/),time=k.match(/^time([0-3])$/);return day?dayName(+day[1]):time?T('Expected difficult time: '+slotName(+time[1]),'আগামী দিনের কঠিন সময়: '+slotName(+time[1])):T(...FEATURE_LABELS[k])};
+function featureValues(ci,date,priorFalls){
+  const since=priorFalls.length?gapDays(priorFalls[priorFalls.length-1],key(date)):Infinity;
+  const intervals=priorFalls.slice(1).map((k,i)=>gapDays(priorFalls[i],k)).sort((a,b)=>a-b);
+  const median=intervals.length?intervals[Math.floor(intervals.length/2)]:0;
+  const values={sleep:ci.sleep<6,stress:ci.stress>=4,mood:ci.mood<=2,alone:ci.alone,phone:ci.phone,exam:ci.exam,recentFall:since<=2,cycleWindow:median>=3&&since>=Math.max(3,median*.75)&&since<=median*1.25};
+  for(let i=0;i<7;i++)values['weekday'+i]=date.getDay()===i;
+  for(let i=0;i<4;i++)values['time'+i]=ci.riskTime===String(i);
+  return values;
+}
+function observations(){
+  const falls=Object.keys(data).filter(k=>data[k]==='x').sort();
+  return Object.entries(checkins).flatMap(([k,ci])=>{
+    const target=key(add(parse(k),1));
+    if(!data[target])return[];
+    const prior=falls.filter(f=>f<target);
+    return[{date:target,features:featureValues(ci,parse(target),prior),fall:data[target]==='x'}];
+  }).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function estimate(train,features,target){
+  let total=0,fall=0;
+  const stats={};
+  for(const o of train){
+    const age=Math.max(0,gapDays(o.date,key(target))),w=Math.pow(.5,age/45);
+    total+=w;if(o.fall)fall+=w;
+  }
+  const base=(fall+1)/(total+2);
+  let odds=base/(1-base),effects=[];
+  Object.entries(features).forEach(([name,on])=>{
+    if((name.startsWith('weekday')||name.startsWith('time'))&&!on)return;
+    let yes=0,yesFall=0,no=0,noFall=0;
+    for(const o of train){
+      if(name.startsWith('time')&&!Object.entries(o.features).some(([k,v])=>k.startsWith('time')&&v))continue;
+      const age=Math.max(0,gapDays(o.date,key(target))),w=Math.pow(.5,age/45);
+      if(o.features[name]){yes+=w;if(o.fall)yesFall+=w}else{no+=w;if(o.fall)noFall+=w}
+    }
+    if(!yes||!no)return;
+    const rateYes=(yesFall+1)/(yes+2),rateNo=(noFall+1)/(no+2);
+    const raw=Math.max(.4,Math.min(2.5,rateYes/rateNo));
+    const strength=(yes/(yes+4))*(no/(no+4));
+    const rr=1+(raw-1)*strength;
+    odds*=on?rr:1/rr;
+    if(on&&rr>1.08)effects.push({name,rr});
+  });
+  return{p:Math.max(.02,Math.min(.85,odds/(1+odds))),base,effects:effects.sort((a,b)=>b.rr-a.rr)};
+}
+function modelQuality(obs){
+  let model=0,baseline=0,n=0,falls=0;
+  for(let i=8;i<obs.length;i++){
+    const target=parse(obs[i].date),train=obs.slice(0,i);
+    const p=estimate(train,obs[i].features,target).p;
+    const b=estimate(train,{},target).base,actual=obs[i].fall?1:0;
+    model+=(p-actual)**2;baseline+=(b-actual)**2;n++;if(actual)falls++;
+  }
+  return{n,falls,model:n?model/n:1,baseline:n?baseline/n:1,better:n>=10&&falls>=2&&model<baseline-.01};
+}
+function timingPattern(){
+  const timed=log.filter(e=>e.type==='fall'&&data[e.date]==='x'&&e.time);
+  if(timed.length<3)return'';
+  const slots=[0,0,0,0];timed.forEach(e=>slots[Math.floor(+e.time.slice(0,2)/6)]++);
+  const i=slots.indexOf(Math.max(...slots));
+  return T('Past falls were often logged at '+slotName(i)+' ('+slots[i]+'/'+timed.length+').','আগের রিল্যাপ্সের মধ্যে '+slots[i]+'/'+timed.length+'টি '+slotName(i)+' সময়ে লেখা হয়েছে।');
+}
+function nextDayForecast(ci,target,obs,falls){
+  const priorFalls=falls.filter(k=>k<key(target)).sort();
+  const trained=obs.filter(o=>o.date<key(target));
+  const result=estimate(trained,featureValues(ci,target,priorFalls),target);
+  return{priorFalls,trained,result,enough:trained.length>=21&&trained.filter(o=>o.fall).length>=3&&trained.filter(o=>!o.fall).length>=7,cycleDay:priorFalls.length?gapDays(priorFalls[priorFalls.length-1],key(target)):null};
+}
+function renderForecast(){
+  const today=key(now),ci=checkins[today],tomorrow=add(now,1),obs=observations(),quality=modelQuality(obs);
+  const qualityCard=`<section class="card" style="margin-top:12px"><h2>${T('Self-check','নিজের হিসাব যাচাই')}</h2><p>${quality.n?T('Walk-forward test: ','আগের দিনের তথ্য দিয়ে যাচাই: ')+quality.n+T(' forecasts; model Brier score ','টি পূর্বাভাস; মডেলের Brier score ')+quality.model.toFixed(3)+T(', baseline ','; সাধারণ হিসাব ')+quality.baseline.toFixed(3)+'.':T('Not enough past check-ins to test accuracy yet.','সঠিকতা যাচাইয়ের মতো আগের চেক-ইন এখনো যথেষ্ট নেই।')}</p><p class="mute" style="margin-top:8px">${quality.better?T('The model did better than the baseline in this small walk-forward check; this is not a guarantee.','এই সীমিত যাচাইয়ে মডেল সাধারণ হিসাবের চেয়ে ভালো করেছে; এটি নিশ্চয়তা নয়।'):T('Not reliable yet — it has not beaten the baseline in enough past days.','এখনো নির্ভরযোগ্য নয় — যথেষ্ট আগের দিনে সাধারণ হিসাবের চেয়ে ভালো হয়নি।')}</p></section>`;
+  renderCheckin();
+  if(!ci){
+    $('riskHome').innerHTML=`<section class="card"><h2>${T('Next-day risk','আগামী দিনের ঝুঁকি')}</h2><p class="mute">${T('Save tonight’s check-in to build a next-day estimate.','আগামী দিনের হিসাব পেতে আজ রাতের চেক-ইন সেভ করুন।')}</p></section>`;
+    $('riskIns').innerHTML=$('riskHome').innerHTML+qualityCard;
+    renderPlans(null,false);
+    return;
+  }
+  const forecast=nextDayForecast(ci,tomorrow,obs,Object.keys(data).filter(k=>data[k]==='x'));
+  const {priorFalls,cycleDay,trained,result,enough}=forecast;
+  const label=enough?result.p>=.35?T('High','বেশি'):result.p>=.18?T('Moderate','মাঝারি'):T('Low','কম'):T('Still learning','এখনো শিখছে');
+  const trustworthy=enough&&quality.better;
+  const timeEffect=result.effects.find(f=>f.name.startsWith('time'));
+  const mainEffects=result.effects.filter(f=>!f.name.startsWith('time')).slice(0,timeEffect?2:3);
+  if(timeEffect)mainEffects.push(timeEffect);
+  const reasons=enough?mainEffects.map(f=>`<li>${featureName(f.name)} — ${T('about','প্রায়')} ${f.rr.toFixed(1)}× ${T('in your past records','আপনার আগের তথ্য অনুযায়ী')}</li>`).join(''):'';
+  const helped=count(log.filter(e=>e.type==='urge').flatMap(e=>e.act)).slice(0,3).map(([x])=>tv(x));
+  const fallCount=trained.filter(o=>o.fall).length,cleanCount=trained.length-fallCount;
+  const confidence=trustworthy?T('More useful than the base-rate check in your past data.','আগের তথ্যের সাধারণ হারের চেয়ে এই হিসাব ভালো করেছে।'):T('Not reliable yet — it has not beaten a simple baseline in enough past days.','এখনো নির্ভরযোগ্য নয় — যথেষ্ট আগের দিনে সাধারণ হিসাবের চেয়ে ভালো হয়নি।');
+  const body=`<section class="card"><h2>${T('Next-day risk','আগামী দিনের ঝুঁকি')} <small>${fmt(tomorrow,{weekday:'long',day:'numeric',month:'short'})}</small></h2><div class="big"><b>${label}</b><span class="mute">${enough?Math.round(result.p*100)+'% '+T('estimated','আনুমানিক'):T('Not enough data for an estimate','হিসাবের জন্য তথ্য কম')}</span></div><p class="mute">${T('Based on','ভিত্তি')} ${trained.length} ${T('check-in/outcome pairs','টি চেক-ইন ও পরের দিনের ফল')} (${fallCount} ${T('relapse','রিল্যাপ্স')}, ${cleanCount} ${T('clean','ক্লিন')}). ${confidence}</p><p class="mute">${T('Cycle day','চক্রের দিন')}: ${cycleDay===null?T('No previous relapse recorded','আগের রিল্যাপ্সের তথ্য নেই'):cycleDay+' '+T('days since the previous relapse','দিন আগের রিল্যাপ্সের পর')}</p>${reasons?`<b style="display:block;margin-top:12px">${T('Main factors','প্রধান কারণ')}</b><ul class="riskfactors">${reasons}</ul>`:`<p class="mute" style="margin-top:8px">${T('No clear personal factor yet. Keep checking in on clean and relapse days.','এখনো স্পষ্ট ব্যক্তিগত কারণ নেই। ক্লিন ও রিল্যাপ্স—দুই দিনেই চেক-ইন চালিয়ে যান।')}</p>`}${timingPattern()?`<p class="mute" style="margin-top:10px">${esc(timingPattern())}</p>`:''}${helped.length?`<p class="mute" style="margin-top:10px">${T('What helped before','আগে যা কাজে লেগেছে')}: ${helped.join(', ')}</p>`:''}<p class="mute" style="margin-top:10px">${T('Risk is not certainty; use it as a prompt to prepare.','ঝুঁকি মানেই নিশ্চিত ঘটনা নয়; প্রস্তুতির সংকেত হিসেবে নিন।')}</p></section>`;
+  $('riskHome').innerHTML=body;
+  $('riskIns').innerHTML=body+qualityCard;
+  renderPlans(ci,enough&&result.p>=.18);
+}
+function renderCheckin(){
+  const ci=checkins[key(now)];
+  $('ciSleep').value=ci?.sleep??'';$('ciStress').value=ci?.stress??'';$('ciMood').value=ci?.mood??'';
+  $('ciAlone').value=ci?ci.alone?'yes':'no':'';$('ciPhone').value=ci?ci.phone?'yes':'no':'';$('ciExam').value=ci?ci.exam?'yes':'no':'';
+  $('ciTime').value=ci?.riskTime??'unknown';
+  $('checkinStatus').textContent=ci?T('Today’s check-in is saved.','আজকের চেক-ইন সেভ হয়েছে।'):T('Check in even on clean days so the comparison is meaningful.','তুলনাটি কাজে লাগাতে ক্লিন দিনেও চেক-ইন করুন।');
+}
+function renderPlans(ci,show){
+  const names={alone:'alone',phone:'phone at night',stress:'high stress',sleep:'under 6 hours of sleep',mood:'low mood',exam:'exam pressure'};
+  const matches=ci?planRules().filter(p=>({alone:ci.alone,phone:ci.phone,stress:ci.stress>=4,sleep:ci.sleep<6,mood:ci.mood<=2,exam:ci.exam})[p.when]):[];
+  $('planList').innerHTML=planRules().map((p,i)=>`<div class="kv"><span>${T('If','যদি')} ${T(names[p.when],({alone:'একা থাকি',phone:'রাতে ফোন ব্যবহার করি',stress:'চাপ বেশি থাকে',sleep:'৬ ঘণ্টার কম ঘুমাই',mood:'মন খারাপ থাকে',exam:'পরীক্ষার চাপ থাকে'})[p.when])}</span><b>${esc(p.then)}</b><button data-plan-del="${i}">${T('Delete','মুছুন')}</button></div>`).join('')||'';
+  if(show&&matches.length)$('riskHome').insertAdjacentHTML('beforeend',`<section class="card" style="margin-top:12px"><h2>${T('Your if–then plan','আপনার যদি–তাহলে পরিকল্পনা')}</h2>${matches.map(p=>`<p>${T('If this applies, then:','যদি এটি ঘটে, তাহলে:')} <b>${esc(p.then)}</b></p>`).join('')}</section>`);
+}
 function renderNotes(){
-  const a=analyse(),risk=a.risk.length?`<div class="alert"><b>${T('Take extra care today','আজ একটু সাবধান থাকুন')}</b>${a.risk.join(', ').replace(/^./,c=>c.toUpperCase())}.</div>`:'';
-  $('riskHome').innerHTML=$('riskIns').innerHTML=risk;
+  const a=analyse();
+  renderForecast();
   $('insights').innerHTML=a.rows.map(r=>`<div class="kv ${r.warn?'warn':''}"><span>${r.label}</span><b>${esc(r.value)}</b>${r.sub?`<small>${esc(r.sub)}</small>`:''}</div>`).join('')+
     `<p class="mute" style="margin-top:12px">${a.falls<5?T(`Cycle detection needs at least 5 relapse days (you have ${a.falls}). Notes unlock time and trigger patterns.`,`চক্র ধরতে অন্তত 5টি রিল্যাপ্সের দিন লাগবে (এখন ${a.falls}টি)। নোট লিখলে সময় ও ট্রিগারও ধরা যাবে।`):T('Calculated from your own entries. It is not a prediction.','আপনার লেখা তথ্যের হিসাব, ভবিষ্যদ্বাণী নয়।')}</p>`;
   $('list').innerHTML=[...log].sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time)).slice(0,30).map(e=>`<div class="item"><header><div><b class="${e.type==='fall'?'x':'u'}">${e.type==='fall'?tv('Relapse'):T('Urge resisted','সামলেছেন')}</b> <small>${fmt(parse(e.date),{day:'numeric',month:'short'})} ${e.time}</small></div><button data-del="${esc(e.id)}">${T('Delete','মুছুন')}</button></header><small>${esc([...e.place,...e.feel,...e.trig,...e.act].map(tv).join(', '))}</small>${e.note?`<p>${esc(e.note)}</p>`:''}${e.plan?`<p class="mute">${T('Next time: ','পরেরবার: ')}${esc(e.plan)}</p>`:''}</div>`).join('')||`<p class="empty">${T('No notes yet. Writing down what happened makes patterns easier to find.','এখনো কোনো নোট নেই। কী হয়েছিল লিখলে প্যাটার্ন ধরা সহজ হয়।')}</p>`;
@@ -377,11 +520,40 @@ $('no').onclick=()=>{tick();const t=key(now),was=data[t]==='x';set(t,was?'':'x')
 $('cal').onclick=e=>{const k=e.target.dataset.k;if(k)set(k,!data[k]?'c':data[k]==='c'?'x':'')};
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1,12);render()};
 $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1,12);render()};
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({days:data,log,acts:cfg.acts,letter:cfg.letter})],{type:'application/json'}));a.download='streakreport-backup.json';a.click()};
+$('saveCheckin').onclick=()=>{
+  const sleep=$('ciSleep').value,stress=$('ciStress').value,mood=$('ciMood').value,alone=$('ciAlone').value,phone=$('ciPhone').value,exam=$('ciExam').value;
+  if(sleep===''||!Number.isFinite(+sleep)||+sleep<0||+sleep>24||!stress||!mood||!alone||!phone||!exam)return alert(T('Fill in each check-in field first.','চেক-ইনের প্রতিটি তথ্য পূরণ করুন।'));
+  checkins[key(now)]={sleep:+sleep,stress:+stress,mood:+mood,alone:alone==='yes',phone:phone==='yes',exam:exam==='yes',riskTime:$('ciTime').value};
+  write(CKEY,checkins);render();
+};
+$('reminder').onclick=()=>{
+  let date=new Date(now);
+  if(new Date().getHours()>=21)date=add(date,1);
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+  const ics=reminderIcs(date,stamp,newId());
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='streakreport-checkin.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  $('checkinStatus').textContent=T('Reminder downloaded. Import the .ics file into your calendar.','রিমাইন্ডার ডাউনলোড হয়েছে। .ics ফাইলটি ক্যালেন্ডারে যোগ করুন।');
+};
+function reminderIcs(date,stamp,id){
+  const icsText=s=>s.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//StreakReport//Daily Check-in//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+id+'@streakreport','DTSTAMP:'+stamp,'DTSTART:'+key(date).replace(/-/g,'')+'T210000','RRULE:FREQ=DAILY','SUMMARY:'+icsText(T('StreakReport daily check-in','StreakReport প্রতিদিনের চেক-ইন')),'DESCRIPTION:'+icsText(T('Take 20 seconds to record sleep, stress, mood and context.','ঘুম, চাপ, মন ও দিনের অবস্থা লিখতে ২০ সেকেন্ড নিন।')),'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+icsText(T('Daily check-in','প্রতিদিনের চেক-ইন')),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+$('addPlan').onclick=()=>{
+  const then=$('planThen').value.trim();if(!then)return alert(T('Write the action for your plan.','পরিকল্পনার কাজটি লিখুন।'));
+  cfg.plans=planRules();cfg.plans.push({when:$('planWhen').value,then:then.slice(0,160)});write(SKEY,cfg);$('planThen').value='';render();
+};
+$('planList').onclick=e=>{
+  const i=Number(e.target.dataset.planDel);if(!Number.isInteger(i)||i<0)return;
+  cfg.plans=planRules().filter((_,j)=>j!==i);write(SKEY,cfg);render();
+};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({days:data,log,checkins,acts:cfg.acts,letter:cfg.letter,plans:cfg.plans})],{type:'application/json'}));a.download='streakreport-backup.json';a.click()};
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text()),d=clean(j.days||j),l=cleanLog(j.log);if(!Object.keys(d).length&&!l.length)throw 0;
 data={...data,...d};log=[...new Map([...log,...l].map(e=>[e.id,e])).values()];write(LKEY,log);
-if(arr(j.acts).length&&!cfg.acts)cfg.acts=arr(j.acts);if(str(j.letter)&&!cfg.letter)cfg.letter=str(j.letter);write(SKEY,cfg);save()}catch(x){alert('This is not a StreakReport backup.')}};
+checkins={...checkins,...cleanCheckins(j.checkins)};write(CKEY,checkins);
+if(arr(j.acts).length&&!cfg.acts)cfg.acts=arr(j.acts);if(str(j.letter)&&!cfg.letter)cfg.letter=str(j.letter);
+if(!planRules().length&&Array.isArray(j.plans))cfg.plans=j.plans.filter(p=>p&&['alone','phone','stress','sleep','mood','exam'].includes(p.when)&&typeof p.then==='string').slice(0,20).map(p=>({when:p.when,then:p.then.slice(0,160)}));
+write(SKEY,cfg);save()}catch(x){alert('This is not a StreakReport backup.')}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render()}});
 applyLang();render();lock();
 </script>
