@@ -48,6 +48,19 @@ button:disabled{opacity:.35;cursor:default}
 .badges div{background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:12px 4px;opacity:.4}
 .badges div.on{opacity:1;border-color:var(--amber);background:#2a2112}
 .badges b{display:block;font-size:20px}
+textarea,input,select{width:100%;font:inherit;color:var(--text);background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:4px;color-scheme:dark}
+label{display:block;margin-top:12px;font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{padding:7px 11px;border-radius:99px;font-size:13px}
+.chips button.on{background:var(--green);border-color:var(--green);color:#04251a;font-weight:700}
+.sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px 16px 40px;z-index:5}.sheet>div{max-width:520px;margin:auto}
+#lock{z-index:9;text-align:center;padding-top:20vh}
+[hidden]{display:none!important}
+.sos{width:100%;margin-top:10px;background:#2a2112;border-color:var(--amber);font-weight:700}
+.ins{background:var(--tile);border-left:3px solid var(--mint);border-radius:10px;padding:10px 12px;margin-top:8px}
+.ins.warn{border-color:var(--amber)}
+.item{border-top:1px solid var(--line);padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.item button{padding:2px 9px;font-size:12px;float:right}
+.timer{font-size:64px;text-align:center;font-weight:700;margin:16px 0;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -61,6 +74,14 @@ button:disabled{opacity:.35;cursor:default}
   </div>
   <p id="msg" class="mute"></p>
   <div class="row"><button class="ok" id="ok">✓ Clean today</button><button class="no" id="no">✕ Crossed</button></div>
+  <button class="sos" id="sos">🆘 এখন ইচ্ছা হচ্ছে</button>
+</section>
+
+<section class="card"><h2>আপনার প্যাটার্ন <small>নিজে থেকে বিশ্লেষণ</small></h2><div id="insights"></div></section>
+<section class="card">
+  <h2>নোট</h2>
+  <div class="row" style="margin-top:0"><button id="addFall">+ Fall নোট</button><button id="addUrge">+ Urge সামলেছি</button></div>
+  <div id="list"></div>
 </section>
 
 <section class="tiles" id="tiles"></section>
@@ -81,9 +102,43 @@ button:disabled{opacity:.35;cursor:default}
   <h2>Backup</h2>
   <p class="mute">Data stays only in this browser. Export a backup now and then.</p>
   <div class="row"><button id="exp">Export</button><button id="imp">Import</button></div>
+  <div class="row"><button id="pinBtn">PIN lock</button><button id="planBtn">SOS সাজান</button></div>
   <input type="file" id="file" accept="application/json,.json" hidden>
 </section>
 </main>
+
+<div class="sheet" id="form" hidden><div>
+  <h2 id="fTitle"></h2>
+  <label>তারিখ<input type="date" id="fDate"></label>
+  <label>সময় (মনে না থাকলে খালি রাখুন)<input type="time" id="fTime"></label>
+  <label>কোথায় ছিলেন</label><div class="chips" id="fPlace"></div>
+  <label>আগে কেমন লাগছিল</label><div class="chips" id="fFeel"></div>
+  <label>কী থেকে শুরু</label><div class="chips" id="fTrig"></div>
+  <div id="actWrap"><label>কী করে সামলালেন</label><div class="chips" id="fAct"></div></div>
+  <label>নিজের কথা: কেন হলো, কেমন লাগছে<textarea id="fNote" rows="4"></textarea></label>
+  <label>পরেরবার কী করব<textarea id="fPlan" rows="2"></textarea></label>
+  <div class="row"><button id="fCancel">বাদ দিন</button><button class="ok on" id="fSave">সেভ</button></div>
+</div></div>
+
+<div class="sheet" id="help" hidden><div>
+  <h2>থামুন। ইচ্ছাটা ঢেউয়ের মতো, বাড়ে আবার কমে।</h2>
+  <div class="timer" id="clock">10:00</div>
+  <p class="mute">এই ১০ মিনিটে একটি করুন:</p><div id="acts"></div>
+  <div class="ins" id="letter"></div>
+  <div class="row"><button id="hClose">বন্ধ</button><button class="ok on" id="hDone">সামলে নিয়েছি</button></div>
+</div></div>
+
+<div class="sheet" id="planSheet" hidden><div>
+  <h2>SOS সাজান</h2>
+  <label>কী কী করবেন (প্রতি লাইনে একটি)<textarea id="pActs" rows="6"></textarea></label>
+  <label>দুর্বল মুহূর্তের জন্য নিজেকে বার্তা<textarea id="pLetter" rows="5"></textarea></label>
+  <div class="row"><button id="pCancel">বাতিল</button><button class="ok on" id="pSave">সেভ</button></div>
+</div></div>
+
+<div class="sheet" id="lock" hidden><div>
+  <h2>🔒 PIN দিন</h2><input type="password" inputmode="numeric" id="pinIn" autocomplete="off">
+  <div class="row"><button id="forgot">PIN ভুলে গেছি</button><button class="ok on" id="unlock">খুলুন</button></div>
+</div></div>
 <script>
 const KEY='streakreport.v1', $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -147,19 +202,155 @@ function render(){
 
   $('months').innerHTML=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1,12),p=key(d).slice(0,7),l=entries.filter(([k])=>k.startsWith(p));return barRow(d.toLocaleDateString('en-GB',{month:'short'}),l.filter(([,v])=>v==='c').length,l.length)}).join('');
   $('week').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((n,i)=>{const l=entries.filter(([k])=>parse(k).getDay()===i);return barRow(n,l.filter(([,v])=>v==='c').length,l.length)}).join('');
+  renderNotes();
   $('badges').innerHTML=[3,7,14,30,90,365].map(n=>`<div class="${best>=n?'on':''}"><b>${best>=n?'🏆':'🔒'}</b>${n} days</div>`).join('');
 }
 
+// ---------- notes ----------
+const LKEY='streakreport.log.v1', SKEY='streakreport.settings.v1';
+const PLACES=['ঘর','বিছানা','বাথরুম','পড়ার টেবিল','বাইরে'];
+const FEEL=['stress','একা','বিরক্ত','ক্লান্ত','রাগ','মন খারাপ','ঘুম আসছিল না','ভালোই ছিলাম'];
+const TRIG=['রাতে ফোন','সোশ্যাল মিডিয়া','অলস সময়','পড়ার চাপ','ঝগড়া','দেরিতে ঘুম','অন্য কিছু'];
+const ACTS=['ঘর থেকে বের হওয়া','ফোন দূরে রাখা','ওযু করা','হাঁটা বা ব্যায়াম','কাউকে ফোন করা'];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const str=v=>typeof v==='string'?v.slice(0,4000):'';
+const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,20):[];
+const cleanLog=l=>(Array.isArray(l)?l:[]).filter(e=>e&&(e.type==='fall'||e.type==='urge')&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).map(e=>({id:str(e.id)||newId(),type:e.type,date:e.date,time:/^\d{2}:\d{2}$/.test(e.time)?e.time:'',place:arr(e.place),feel:arr(e.feel),trig:arr(e.trig),act:arr(e.act),note:str(e.note),plan:str(e.plan)}));
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Could not save in this browser. Use Export.')}};
+let log=cleanLog(read(LKEY,[])), cfg=read(SKEY,{});
+const acts=()=>arr(cfg.acts).length?cfg.acts:ACTS;
+
+let type='fall';
+function chips(id,list){$(id).innerHTML=list.map(x=>`<button type="button" aria-pressed="false">${esc(x)}</button>`).join('')}
+const picked=id=>[...$(id).querySelectorAll('.on')].map(b=>b.textContent);
+function openForm(t,date){
+  tick();type=t;const n=new Date();
+  $('fTitle').textContent=t==='fall'?'কী হয়েছিল? সৎভাবে লিখুন, নিজেকে দোষ দেওয়ার জন্য নয়':'দারুণ, সামলেছেন! কী কাজ করল?';
+  $('fDate').value=date||key(now);$('fDate').max=key(now);
+  $('fTime').value=(date&&date!==key(now))?'':pad(n.getHours())+':'+pad(n.getMinutes());
+  chips('fPlace',PLACES);chips('fFeel',FEEL);chips('fTrig',TRIG);chips('fAct',acts());
+  $('actWrap').hidden=t!=='urge';$('fNote').value=$('fPlan').value='';
+  $('form').hidden=false;$('form').scrollTop=0;
+}
+$('form').addEventListener('click',e=>{if(e.target.closest('.chips'))if(e.target.tagName==='BUTTON')e.target.setAttribute('aria-pressed',e.target.classList.toggle('on'))});
+$('fCancel').onclick=()=>$('form').hidden=true;
+$('fSave').onclick=()=>{
+  const date=$('fDate').value;tick();
+  if(!date||date>key(now))return alert('সঠিক তারিখ দিন।');
+  log.push({id:newId(),type,date,time:$('fTime').value,place:picked('fPlace'),feel:picked('fFeel'),trig:picked('fTrig'),act:type==='urge'?picked('fAct'):[],note:$('fNote').value.trim(),plan:$('fPlan').value.trim()});
+  write(LKEY,log);$('form').hidden=true;
+  if(type==='fall')set(date,'x');else render();
+};
+
+// ---------- pattern analysis (all on this device) ----------
+const DAYN=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const SLOT=['রাত ১২টা–ভোর ৬টা','সকাল ৬টা–দুপুর ১২টা','দুপুর ১২টা–সন্ধ্যা ৬টা','সন্ধ্যা ৬টা–রাত ১২টা'];
+const BN=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const gapDays=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const count=list=>{const m={};list.forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+function analyse(){
+  const t=key(now),marked=Object.keys(data).filter(k=>k<=t).sort(),falls=marked.filter(k=>data[k]==='x');
+  const notes=log.filter(e=>e.type==='fall'&&data[e.date]==='x'),urges=log.filter(e=>e.type==='urge');
+  const out={falls:falls.length,cards:[],risk:[]};
+  const say=(text,warn)=>out.cards.push({text,warn});
+  // cycle: gaps between fall days
+  const gaps=falls.slice(1).map((k,i)=>gapDays(falls[i],k));
+  if(gaps.length>=4){
+    const g=[...gaps].sort((a,b)=>a-b),q=p=>g[Math.round((g.length-1)*p)],lo=q(.25),hi=q(.75),med=q(.5),since=gapDays(falls[falls.length-1],t);
+    out.cycle={lo,med,hi,since};
+    say(`🔁 <b>Cycle:</b> সাধারণত ${lo===hi?BN(lo):BN(lo)+'–'+BN(hi)} দিন পরপর fall হচ্ছে (মাঝামাঝি ${BN(med)} দিন)। শেষ fall-এর পর আজ ${BN(since)} দিন।`);
+    if(since>=lo&&since<=hi&&since>0)out.risk.push('আপনার সাধারণ cycle-এর সময় চলছে');
+    const chain=gaps.filter(x=>x<=2).length;
+    if(chain>=3&&chain/gaps.length>=.4){say(`⛓️ <b>পরপর fall:</b> ${BN(pct(chain,gaps.length))}% ক্ষেত্রে আগের fall-এর ২ দিনের মধ্যে আবার হয়েছে। Fall-এর পরের ২ দিন বাড়তি সতর্ক থাকুন।`,1);if(since>0&&since<=2)out.risk.push('সম্প্রতি fall হয়েছে')}
+  }
+  // weekday: only if clearly above own average
+  if(falls.length>=5){
+    const base=falls.length/marked.length;
+    const w=DAYN.map((n,i)=>{const m=marked.filter(k=>parse(k).getDay()===i),f=m.filter(k=>data[k]==='x').length;return{i,n,f,r:m.length?f/m.length:0}}).filter(x=>x.f>=3&&x.r>=base*1.5).sort((a,b)=>b.r-a.r)[0];
+    if(w){say(`📅 <b>${w.n}</b> তুলনামূলক কঠিন: এই বারে ${BN(Math.round(w.r*100))}% দিন fall, গড়ে ${BN(Math.round(base*100))}%।`,1);if(now.getDay()===w.i)out.risk.push(`আজ ${w.n}`)}
+  }
+  const timed=notes.filter(e=>e.time);
+  if(timed.length>=4){
+    const c=[0,0,0,0];timed.forEach(e=>c[Math.floor(+e.time.slice(0,2)/6)]++);const i=c.indexOf(Math.max(...c));
+    if(c[i]>=3&&c[i]/timed.length>=.4){say(`🕒 <b>ঝুঁকির সময়:</b> ${SLOT[i]} (${BN(timed.length)}টির মধ্যে ${BN(c[i])}টি)।`,1);if(Math.floor(new Date().getHours()/6)===i)out.risk.push('এই সময়টা আপনার জন্য কঠিন')}
+  }
+  if(notes.length>=3)[['trig','⚡ সবচেয়ে বেশি যা থেকে শুরু'],['feel','💭 আগে যে অনুভূতি বেশি'],['place','📍 যে জায়গায় বেশি']].forEach(([f,label])=>{
+    const top=count(notes.flatMap(e=>[...new Set(e[f])])).filter(([,n])=>n>=2&&n/notes.length>=.4).slice(0,3);
+    if(top.length)say(`${label}: `+top.map(([x,n])=>`<b>${esc(x)}</b> (${BN(n)}/${BN(notes.length)})`).join(', '));
+  });
+  const helped=count(urges.flatMap(e=>e.act)).slice(0,3);
+  if(helped.length)say('💪 <b>আপনার যা কাজে লাগে:</b> '+helped.map(([x,n])=>`${esc(x)} (${BN(n)} বার)`).join(', '));
+  if(urges.length)say(`🛡️ ${BN(urges.length)} বার ইচ্ছা সামলেছেন।`);
+  // progress: last 30 days against the 30 before
+  const win=(a,b)=>{const m=marked.filter(k=>{const d=gapDays(k,t);return d>=a&&d<b});return{n:m.length,r:pct(m.filter(k=>data[k]==='c').length,m.length)}};
+  const cur=win(0,30),old=win(30,60);
+  if(cur.n>=10&&old.n>=10)say(cur.r>=old.r?`📈 শেষ ৩০ দিনে clean ${BN(cur.r)}%, আগের ৩০ দিনে ছিল ${BN(old.r)}%।`:`📉 শেষ ৩০ দিনে clean ${BN(cur.r)}%, আগে ছিল ${BN(old.r)}%। কী বদলেছে নোটে দেখুন।`,cur.r<old.r);
+  // this month's runs
+  const list=[];let from=null,len=0,last;
+  for(let d=new Date(now.getFullYear(),now.getMonth(),1,12);d<=now;d=add(d,1)){
+    if(data[key(d)]==='c'){if(!len)from=d.getDate();len++;last=d.getDate()}else if(len){list.push([from,last,len]);len=0}
+  }
+  if(len)list.push([from,last,len]);
+  if(list.length)say('🧩 <b>এই মাসের দফা:</b> '+list.map(([a,b,n])=>`${a===b?BN(a):BN(a)+'–'+BN(b)} তারিখ (${BN(n)} দিন)`).join(', ')+`। গড় ${BN(+(list.reduce((s,x)=>s+x[2],0)/list.length).toFixed(1))} দিন।`);
+  return out;
+}
+function renderNotes(){
+  const a=analyse();
+  let h=a.risk.length?`<div class="ins warn"><b>⚠️ আজ একটু সাবধান:</b> ${a.risk.join(', ')}। আগে থেকেই ঠিক করে রাখুন কী করবেন।</div>`:'';
+  h+=a.cards.map(c=>`<div class="ins ${c.warn?'warn':''}">${c.text}</div>`).join('');
+  if(a.falls<5)h+=`<p class="mute" style="margin-top:10px">Cycle ধরতে অন্তত ৫টি fall-এর দিন দরকার (এখন ${BN(a.falls)})। সময় ও trigger-এর জন্য নোট লিখুন। পুরনো দিন ক্যালেন্ডারে বসালেও কাজ হবে।</p>`;
+  else h+='<p class="mute" style="margin-top:10px">এগুলো আপনার লেখা তথ্যের হিসাব, ভবিষ্যদ্বাণী নয়। যত বেশি লিখবেন, তত নির্ভরযোগ্য।</p>';
+  $('insights').innerHTML=h;
+  $('list').innerHTML=[...log].sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time)).slice(0,30).map(e=>`<div class="item"><button data-del="${esc(e.id)}">মুছুন</button><b>${e.type==='fall'?'✕ Fall':'🛡️ Urge'}</b> <small>${e.date} ${e.time}</small>\n<small>${esc([...e.place,...e.feel,...e.trig,...e.act].join(' · '))}</small>${e.note?'\n'+esc(e.note):''}${e.plan?'\n➡️ '+esc(e.plan):''}</div>`).join('');
+}
+$('list').onclick=e=>{const id=e.target.dataset.del;if(id&&confirm('এই নোট মুছবেন?')){log=log.filter(x=>x.id!==id);write(LKEY,log);render()}};
+$('addFall').onclick=()=>openForm('fall');$('addUrge').onclick=()=>openForm('urge');
+
+// ---------- SOS ----------
+let timer;
+const stop=()=>{clearInterval(timer);$('help').hidden=true};
+$('sos').onclick=()=>{
+  const end=Date.now()+6e5,show=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$('clock').textContent=Math.floor(s/60)+':'+pad(s%60)};
+  $('acts').innerHTML=acts().map(x=>`<div class="ins">${esc(x)}</div>`).join('');
+  $('letter').textContent=str(cfg.letter)||'আগের কষ্টটা মনে করো। এই মুহূর্তটা পার হয়ে যাবে। তুমি আগেও পেরেছ।';
+  clearInterval(timer);show();timer=setInterval(show,500);$('help').hidden=false;$('help').scrollTop=0;
+};
+$('hClose').onclick=stop;$('hDone').onclick=()=>{stop();openForm('urge')};
+$('planBtn').onclick=()=>{$('pActs').value=acts().join('\n');$('pLetter').value=str(cfg.letter);$('planSheet').hidden=false};
+$('pCancel').onclick=()=>$('planSheet').hidden=true;
+$('pSave').onclick=()=>{cfg.acts=$('pActs').value.split('\n').map(x=>x.trim()).filter(Boolean);cfg.letter=$('pLetter').value.trim();write(SKEY,cfg);$('planSheet').hidden=true};
+
+// ---------- PIN (a screen lock, not encryption) ----------
+const hash=async v=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('streakreport:'+v)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function lock(){if(!cfg.pin)return;$('lock').hidden=false;document.querySelectorAll('main,.sheet:not(#lock)').forEach(x=>x.style.visibility='hidden');$('pinIn').value=''}
+function open_(){$('lock').hidden=true;document.querySelectorAll('main,.sheet').forEach(x=>x.style.visibility='')}
+$('unlock').onclick=async()=>{if(await hash($('pinIn').value)===cfg.pin)open_();else{alert('PIN মেলেনি');$('pinIn').value=''}};
+$('pinIn').onkeydown=e=>{if(e.key==='Enter')$('unlock').click()};
+$('forgot').onclick=()=>{if(confirm('PIN ছাড়া খুলতে হলে সব ডেটা মুছে যাবে। মুছবেন?')){[KEY,LKEY,SKEY].forEach(k=>localStorage.removeItem(k));location.reload()}};
+$('pinBtn').onclick=async()=>{
+  const v=prompt(cfg.pin?'নতুন PIN (খালি রেখে OK দিলে lock বন্ধ)':'৪–৮ সংখ্যার PIN দিন');
+  if(v===null)return;
+  if(v===''){delete cfg.pin;write(SKEY,cfg);return alert('PIN lock বন্ধ।')}
+  if(!/^\d{4,8}$/.test(v))return alert('৪–৮টি সংখ্যা দিন।');
+  if(prompt('আবার PIN দিন')!==v)return alert('দুইবার মেলেনি।');
+  cfg.pin=await hash(v);write(SKEY,cfg);alert('PIN lock চালু।');
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
+
 $('ok').onclick=()=>{tick();const t=key(now);set(t,data[t]==='c'?'':'c')};
-$('no').onclick=()=>{tick();const t=key(now);set(t,data[t]==='x'?'':'x')};
+$('no').onclick=()=>{tick();const t=key(now),was=data[t]==='x';set(t,was?'':'x');if(!was)openForm('fall')};
 $('cal').onclick=e=>{const k=e.target.dataset.k;if(k)set(k,!data[k]?'c':data[k]==='c'?'x':'')};
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1,12);render()};
 $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1,12);render()};
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='streakreport-backup.json';a.click()};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({days:data,log,acts:cfg.acts,letter:cfg.letter})],{type:'application/json'}));a.download='streakreport-backup.json';a.click()};
 $('imp').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=clean(JSON.parse(await f.text()));if(!Object.keys(d).length)throw 0;data={...data,...d};save()}catch(x){alert('This is not a StreakReport backup.')}};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text()),d=clean(j.days||j),l=cleanLog(j.log);if(!Object.keys(d).length&&!l.length)throw 0;
+data={...data,...d};log=[...new Map([...log,...l].map(e=>[e.id,e])).values()];write(LKEY,log);
+if(arr(j.acts).length&&!cfg.acts)cfg.acts=arr(j.acts);if(str(j.letter)&&!cfg.letter)cfg.letter=str(j.letter);write(SKEY,cfg);save()}catch(x){alert('This is not a StreakReport backup.')}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();render()}});
-render();
+render();lock();
 </script>
 </body>
 </html>
