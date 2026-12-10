@@ -1,170 +1,160 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#121433">
+<meta name="theme-color" content="#0b0d10">
 <title>StreakReport</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#121433;--card:#1d2050;--soft:#282c66;--text:#f4f3ff;--mute:#a9acda;--mint:#5ee6b5;--coral:#ff6b7a;--dawn:#ffb38a;--display:'Baloo Da 2','Hind Siliguri',system-ui,sans-serif}
+:root{--bg:#0b0d10;--card:#14171b;--tile:#1b1f25;--line:#242a32;--text:#f1f5f9;--mute:#8d9aae;--green:#10b981;--red:#f87171;--amber:#fbbf24}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--text);font:16px/1.55 'Hind Siliguri',system-ui,sans-serif;min-height:100vh;color-scheme:dark}
-main{max-width:480px;margin:auto;padding:18px 16px 112px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-h1,h2,.num{font-family:var(--display);line-height:1.25}
-h1{font-size:23px}h2{font-size:19px;margin-bottom:12px}
-small,.mute{color:var(--mute);font-size:13px}h2 small{font-family:'Hind Siliguri',sans-serif;font-weight:400;margin-left:4px}
-.tab{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-.card{background:var(--card);border-radius:24px;padding:18px}
-button{font:600 15px 'Hind Siliguri',system-ui,sans-serif;color:var(--text);background:var(--soft);border:0;border-radius:16px;padding:12px 14px;cursor:pointer}
-button:active{transform:scale(.97)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--dawn);outline-offset:2px}
-button:disabled{opacity:.3;cursor:default;transform:none}
-.row{display:flex;gap:10px;margin-top:12px}.row button{flex:1}
-.hero{position:relative;overflow:hidden;border-radius:30px;background:linear-gradient(180deg,#232663 0%,#4b3b85 55%,#b4608c 82%,#ffb38a 100%);height:320px;text-align:center}
-.hero svg{position:absolute;inset:0;width:100%;height:100%}
-#sun{transition:transform .9s cubic-bezier(.3,.8,.3,1)}
-.hero .txt{position:relative;padding-top:18px}
-#cur{display:block;font:700 96px/1.05 var(--display);text-shadow:0 4px 24px #12143388}
-.hero .lbl{font-size:17px;font-weight:500}
-#msg{margin:4px 24px 0;font-size:14px;color:#e9e6ff}
-.ok,.no{padding:15px 10px;font-size:16px;background:var(--card)}
-.ok{box-shadow:inset 0 0 0 2px #5ee6b555}.no{box-shadow:inset 0 0 0 2px #ff6b7a55}
-.ok.on{background:var(--mint);color:#0c2f24}.no.on{background:var(--coral);color:#3b0710}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:24px;padding:14px 4px;text-align:center}
-.tiles div+div{border-left:1px solid var(--soft)}
-.tiles b{display:block;font:700 28px/1.2 var(--display)}
-.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.nav h2{margin:0}.nav button{width:42px;padding:6px;font-size:20px}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;text-align:center}
-.grid button{aspect-ratio:1;padding:0;border-radius:50%;font-weight:500;font-size:14px;background:transparent}
-.grid button.c{background:var(--mint);color:#0c2f24;font-weight:600}
-.grid button.x{background:var(--coral);color:#3b0710;font-weight:600}
-.grid button.t{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--dawn)}
+body{background:var(--bg);color:var(--text);font:15px/1.45 Roboto,system-ui,-apple-system,sans-serif;color-scheme:dark}
+main{max-width:480px;margin:auto;padding:16px 16px 96px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+h1{font-size:22px;font-weight:700;letter-spacing:-.3px}h2{font-size:16px;font-weight:600;margin-bottom:14px}
+small,.mute{color:var(--mute);font-size:12.5px;font-weight:400}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tab{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+button{font:500 14px Roboto,system-ui,sans-serif;color:var(--text);background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+.row{display:flex;gap:10px;margin-top:14px}.row button{flex:1}
+.primary{background:var(--green);border-color:var(--green);color:#04251a;font-weight:600}
+#sos{padding:7px 14px;border-radius:99px;color:var(--amber);border-color:#fbbf2455;background:#fbbf2412}
+.big{display:flex;align-items:baseline;gap:8px;margin-top:2px}#cur{font-size:52px;font-weight:700;line-height:1.1;letter-spacing:-1px}
+.meter{height:6px;border-radius:9px;background:var(--tile);overflow:hidden;margin:10px 0 6px}.meter i{display:block;height:100%;background:var(--green);transition:width .4s}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px;text-align:center}
+.week div{background:var(--tile);border-radius:10px;padding:7px 0}.week div.t{box-shadow:inset 0 0 0 1px var(--mute)}
+.week b{display:grid;place-items:center;width:24px;height:24px;margin:5px auto 0;border-radius:50%;border:1.5px solid #3b4553;font-size:12px}
+.week b.c{background:var(--green);border-color:var(--green);color:#fff}.week b.x{border-color:var(--red);color:var(--red)}
+#ok.on{background:var(--green);border-color:var(--green);color:#04251a}#no.on{background:#f8717122;border-color:var(--red);color:var(--red)}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.tiles div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tiles b{display:block;font-size:21px;font-weight:700}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.nav h2{margin:0}.nav button{width:34px;height:34px;padding:0;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.grid button{aspect-ratio:1;padding:0;border:0}
+.grid button.c{background:var(--green);color:#04251a;font-weight:700}.grid button.x{background:#f8717126;color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.grid button.t{outline:2px solid var(--text);outline-offset:1px}
 .chart{display:block;width:100%;height:auto;overflow:visible}.chart text{fill:var(--mute);font-size:10px}
-.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:3px;overflow-x:auto;padding-bottom:6px}
-.heat i{border-radius:4px;background:var(--soft)}.heat i.c{background:var(--mint)}.heat i.x{background:var(--coral)}
-.legend{display:flex;gap:14px;margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
-.bar{display:grid;grid-template-columns:52px 1fr 42px;gap:10px;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
-.bar s{display:block;height:10px;background:var(--soft);border-radius:9px;overflow:hidden;text-decoration:none}
-.bar s i{display:block;height:100%;border-radius:9px;background:var(--mint)}
-.badges{display:flex;justify-content:space-between;text-align:center;gap:4px}
-.badges div{flex:1;font-size:12px;color:var(--mute)}
-.badges b{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 4px;border-radius:50%;background:var(--soft);font:700 16px var(--display)}
-.badges .on b{background:linear-gradient(160deg,#ffd29a,#ff8f8f);color:#3b1420}
-.ins{display:flex;gap:12px;background:var(--card);border-radius:20px;padding:14px;margin-bottom:10px}
-.ins>span{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:var(--soft);font-size:19px}
-.ins.warn{background:#4a2f55}
-#riskHome:empty{display:none}#riskHome .ins{margin:0}
-#list .item{background:var(--card);border-radius:20px;padding:14px;margin-top:10px;overflow-wrap:anywhere;white-space:pre-wrap}
-.item button{float:right;padding:2px 10px;font-size:12px;border-radius:10px}
-.empty{text-align:center;padding:36px 20px;color:var(--mute)}
-.set{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:var(--card);border-radius:20px;padding:16px;font-size:16px}
-.set small{font-weight:400}
-.bottom{position:fixed;left:0;right:0;bottom:0;z-index:3;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;max-width:480px;margin:auto;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:#1a1d48f5;border-radius:26px 26px 0 0}
-.bottom button{background:none;padding:2px 0;font-size:12px;font-weight:500;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:12px}
-.bottom svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.bottom button[aria-current=page]{color:var(--dawn)}
-.bottom #sos{width:64px;height:64px;margin:-30px auto 0;border-radius:50%;justify-content:center;background:linear-gradient(160deg,#ffd29a,#ff7a93);color:#3b1420;font:700 17px var(--display);box-shadow:0 0 0 6px var(--bg)}
-.sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:24px 16px 40px;z-index:5}.sheet>div{max-width:480px;margin:auto}
-textarea,input{width:100%;font:inherit;color:var(--text);background:var(--card);border:0;border-radius:14px;padding:12px;margin-top:6px}
-label{display:block;margin-top:16px;font-weight:600;font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips button{padding:8px 14px;border-radius:99px;font-weight:500;font-size:14px;background:var(--card)}
-.chips button.on{background:var(--dawn);color:#3b1420}
-#form .sheet-actions{position:sticky;bottom:-40px;background:var(--bg);padding:10px 0 40px;margin-bottom:-40px}
-.sheet .ok.on{box-shadow:none}
-.timer{font:700 84px/1 var(--display);text-align:center;margin:26px 0;color:var(--dawn);font-variant-numeric:tabular-nums}
-#lock{z-index:9;text-align:center;padding-top:22vh}#pinIn{text-align:center;font-size:26px;letter-spacing:8px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:3px;overflow-x:auto;padding-bottom:6px}
+.heat i{border-radius:2px;background:var(--tile)}.heat i.c{background:var(--green)}.heat i.x{background:var(--red)}
+.legend{display:flex;gap:14px;margin-top:8px}.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.bar{display:grid;grid-template-columns:36px 1fr 38px;gap:10px;align-items:center;margin-top:9px;font-size:12.5px;color:var(--mute)}.bar span:last-child{text-align:right}
+.bar s{display:block;height:8px;background:var(--tile);border-radius:9px;overflow:hidden;text-decoration:none}.bar s i{display:block;height:100%;background:var(--green)}
+.badges{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;text-align:center}
+.badges div{border:1px solid var(--line);border-radius:10px;padding:8px 0;color:var(--mute);font-weight:600}.badges div.on{border-color:var(--green);color:var(--green);background:#10b98114}
+.kv{padding:12px 0;border-top:1px solid var(--line)}.kv:first-child{border:0;padding-top:0}
+.kv span{display:block;color:var(--mute);font-size:12.5px}.kv b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}.kv.warn b{color:var(--amber)}
+.alert{border:1px solid #fbbf2455;background:#fbbf2410;border-radius:14px;padding:12px 14px}.alert b{color:var(--amber);display:block}
+#riskHome:empty{display:none}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;overflow-wrap:anywhere}
+.item header{margin:0 0 4px}.item header b.x{color:var(--red)}.item header b.u{color:var(--green)}.item p{white-space:pre-wrap;margin-top:6px}
+.item button{padding:3px 9px;font-size:12px;background:none;color:var(--mute)}
+.empty{text-align:center;padding:40px 20px;color:var(--mute)}
+.list{padding:0;overflow:hidden}.list button{width:100%;justify-content:flex-start;gap:14px;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:15px 16px;text-align:left}.list button:first-child{border:0}.list small{display:block}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);max-width:480px;margin:auto;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.bottom button{flex-direction:column;gap:3px;background:none;border:0;padding:2px;font-size:12px;color:var(--mute)}.bottom button[aria-current=page]{color:var(--green)}.bottom .i{width:23px;height:23px}
+.sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px 16px 32px;z-index:5}.sheet>div{max-width:480px;margin:auto}
+.sheet h2{font-size:20px;margin-bottom:4px}
+textarea,input{width:100%;font:15px Roboto,system-ui,sans-serif;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:6px}
+label{display:block;margin-top:16px;font-size:13px;font-weight:500;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips button{padding:7px 13px;border-radius:99px;background:var(--card)}
+.chips button.on{background:#10b98122;border-color:var(--green);color:var(--green)}
+.timer{font-size:72px;font-weight:300;text-align:center;margin:24px 0;font-variant-numeric:tabular-nums}
+#lock{z-index:9;text-align:center;padding-top:22vh}#pinIn{text-align:center;font-size:24px;letter-spacing:8px;margin-top:16px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<header><h1>StreakReport</h1><small id="today"></small></header>
+<header><div><h1>StreakReport</h1><small id="today"></small></div><button id="sos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v4l3 2"/></svg>Urge help</button></header>
 
 <div class="tab" data-tab="home">
-  <section class="hero">
-    <svg viewBox="0 0 360 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <g id="sun"><circle cx="180" cy="300" r="74" fill="#ffd29a" opacity=".18"/><circle cx="180" cy="300" r="52" fill="#ffd29a"/></g>
-      <path d="M0 268Q90 238 180 262T360 250V320H0Z" fill="#2c2764"/>
-      <path d="M0 294Q100 268 200 292T360 286V320H0Z" fill="#1d2050"/>
-    </svg>
-    <div class="txt"><b id="cur">0</b><span class="lbl">দিন টানা clean</span><p id="msg"></p></div>
+  <section class="card">
+    <small>Current streak</small>
+    <div class="big"><b id="cur">0</b><span class="mute">days</span></div>
+    <div class="meter"><i id="meter"></i></div>
+    <small id="msg"></small>
+    <div class="week" id="strip"></div>
+    <div class="row"><button id="ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Clean today</button><button id="no"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Relapsed</button></div>
   </section>
-  <div class="row" style="margin:0"><button class="ok" id="ok">✓ আজ clean</button><button class="no" id="no">✕ আজ fall</button></div>
   <div id="riskHome"></div>
   <section class="tiles" id="tiles"></section>
   <section class="card">
-    <div class="nav"><button id="prev" aria-label="আগের মাস">‹</button><h2 id="month"></h2><button id="next" aria-label="পরের মাস">›</button></div>
+    <div class="nav"><button id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button id="next" aria-label="Next month">›</button></div>
     <div class="grid" id="cal"></div>
-    <p class="mute" style="margin-top:12px;text-align:center">তারিখে ট্যাপ: clean, fall, খালি</p>
+    <p class="mute" style="margin-top:12px">Tap a date to switch between clean, relapse and empty.</p>
   </section>
 </div>
 
-<div class="tab" data-tab="pattern" hidden>
-  <section><h2>আপনার প্যাটার্ন</h2><div id="insights"></div></section>
-  <section class="card"><h2>Streak-এর ওঠানামা <small>৩০ দিন</small></h2><svg class="chart" id="trend" viewBox="0 0 320 130"></svg></section>
-  <section class="card"><h2>৬ মাসের ম্যাপ</h2><div class="heat" id="heat"></div><div class="legend mute"><span><i style="background:var(--mint)"></i>clean</span><span><i style="background:var(--coral)"></i>fall</span><span><i style="background:var(--soft)"></i>খালি</span></div></section>
-  <section class="card"><h2>মাস অনুযায়ী clean</h2><div id="months"></div></section>
-  <section class="card"><h2>বার অনুযায়ী clean</h2><div id="week"></div></section>
-  <section class="card"><h2>অর্জন <small>দিন</small></h2><div class="badges" id="badges"></div></section>
+<div class="tab" data-tab="insights" hidden>
+  <div id="riskIns"></div>
+  <section class="card"><h2>Your patterns</h2><div id="insights"></div></section>
+  <section class="card"><h2>Streak trend <small>last 30 days</small></h2><svg class="chart" id="trend" viewBox="0 0 320 130"></svg></section>
+  <section class="card"><h2>Last 6 months</h2><div class="heat" id="heat"></div><div class="legend mute"><span><i style="background:var(--green)"></i>Clean</span><span><i style="background:var(--red)"></i>Relapse</span><span><i style="background:var(--tile)"></i>No entry</span></div></section>
+  <section class="card"><h2>Clean rate by month</h2><div id="months"></div></section>
+  <section class="card"><h2>Clean rate by weekday</h2><div id="week"></div></section>
+  <section class="card"><h2>Milestones <small>days</small></h2><div class="badges" id="badges"></div></section>
 </div>
 
 <div class="tab" data-tab="notes" hidden>
-  <div class="row" style="margin:0"><button class="no" id="addFall">+ Fall নোট</button><button class="ok" id="addUrge">+ সামলেছি</button></div>
+  <div class="row" style="margin:0"><button id="addFall">Log a relapse</button><button class="primary" id="addUrge">Log a resisted urge</button></div>
   <div id="list"></div>
 </div>
 
 <div class="tab" data-tab="settings" hidden>
-  <button class="set" id="planBtn">SOS সাজান<small>নিজের কাজের তালিকা ও বার্তা</small></button>
-  <button class="set" id="pinBtn">PIN lock<small>অন্য কেউ যেন খুলতে না পারে</small></button>
-  <button class="set" id="exp">Backup নামান<small>দিন ও নোট একটি ফাইলে</small></button>
-  <button class="set" id="imp">Backup ফিরিয়ে আনুন<small>আগের ফাইল থেকে</small></button>
-  <p class="mute">আপনার ডেটা শুধু এই ব্রাউজারে থাকে।</p>
+  <section class="card list">
+    <button id="planBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v4l3 2"/></svg><span>Urge help plan<small>Your actions and a message to yourself</small></span></button>
+    <button id="pinBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3"/></svg><span>PIN lock<small>Keep others out of this page</small></span></button>
+    <button id="exp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Export backup<small>Save days and notes to a file</small></span></button>
+    <button id="imp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg><span>Import backup<small>Restore from a file</small></span></button>
+  </section>
+  <p class="mute">Your data stays in this browser only.</p>
   <input type="file" id="file" accept="application/json,.json" hidden>
 </div>
 </main>
 
 <nav class="bottom">
-  <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>আজ</button>
-  <button data-go="pattern"><svg viewBox="0 0 24 24"><path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/></svg>প্যাটার্ন</button>
-  <button id="sos" aria-label="এখন ইচ্ছা হচ্ছে">SOS</button>
-  <button data-go="notes"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg>নোট</button>
-  <button data-go="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>সেটিংস</button>
+  <button data-go="home" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Today</button>
+  <button data-go="insights"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-7M12 20V5M18 20v-11"/></svg>Insights</button>
+  <button data-go="notes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg>Notes</button>
+  <button data-go="settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Settings</button>
 </nav>
 
 <div class="sheet" id="form" hidden><div>
-  <h2 id="fTitle"></h2>
-  <label>তারিখ<input type="date" id="fDate"></label>
-  <label>সময় (মনে না থাকলে খালি রাখুন)<input type="time" id="fTime"></label>
-  <label>কোথায় ছিলেন</label><div class="chips" id="fPlace"></div>
-  <label>আগে কেমন লাগছিল</label><div class="chips" id="fFeel"></div>
-  <label>কী থেকে শুরু</label><div class="chips" id="fTrig"></div>
-  <div id="actWrap"><label>কী করে সামলালেন</label><div class="chips" id="fAct"></div></div>
-  <label>নিজের কথা: কেন হলো, কেমন লাগছে<textarea id="fNote" rows="4"></textarea></label>
-  <label>পরেরবার কী করব<textarea id="fPlan" rows="2"></textarea></label>
-  <div class="row sheet-actions"><button id="fCancel">বাদ দিন</button><button class="ok on" id="fSave">সেভ</button></div>
+  <h2 id="fTitle"></h2><small id="fSub"></small>
+  <label>Date<input type="date" id="fDate"></label>
+  <label>Time (leave empty if unsure)<input type="time" id="fTime"></label>
+  <label>Where were you?</label><div class="chips" id="fPlace"></div>
+  <label>How did you feel before?</label><div class="chips" id="fFeel"></div>
+  <label>What started it?</label><div class="chips" id="fTrig"></div>
+  <div id="actWrap"><label>What helped?</label><div class="chips" id="fAct"></div></div>
+  <label>Your note<textarea id="fNote" rows="4" placeholder="What happened, and how do you feel now?"></textarea></label>
+  <label>Next time I will<textarea id="fPlan" rows="2"></textarea></label>
+  <div class="row"><button id="fCancel">Skip</button><button class="primary" id="fSave">Save</button></div>
 </div></div>
 
 <div class="sheet" id="help" hidden><div>
-  <h2>থামুন। ইচ্ছাটা ঢেউয়ের মতো, বাড়ে আবার কমে।</h2>
+  <h2>Pause for 10 minutes</h2><small>An urge rises and then fades. Do one of these now.</small>
   <div class="timer" id="clock">10:00</div>
-  <p class="mute">এই ১০ মিনিটে একটি করুন:</p><div id="acts"></div>
-  <div class="ins" id="letter"></div>
-  <div class="row"><button id="hClose">বন্ধ</button><button class="ok on" id="hDone">সামলে নিয়েছি</button></div>
+  <section class="card" id="acts"></section>
+  <p class="alert" id="letter" style="margin-top:12px;white-space:pre-wrap"></p>
+  <div class="row"><button id="hClose">Close</button><button class="primary" id="hDone">I got through it</button></div>
 </div></div>
 
 <div class="sheet" id="planSheet" hidden><div>
-  <h2>SOS সাজান</h2>
-  <label>কী কী করবেন (প্রতি লাইনে একটি)<textarea id="pActs" rows="6"></textarea></label>
-  <label>দুর্বল মুহূর্তের জন্য নিজেকে বার্তা<textarea id="pLetter" rows="5"></textarea></label>
-  <div class="row"><button id="pCancel">বাতিল</button><button class="ok on" id="pSave">সেভ</button></div>
+  <h2>Urge help plan</h2>
+  <label>Actions, one per line<textarea id="pActs" rows="6"></textarea></label>
+  <label>Message to yourself for a hard moment<textarea id="pLetter" rows="5"></textarea></label>
+  <div class="row"><button id="pCancel">Cancel</button><button class="primary" id="pSave">Save</button></div>
 </div></div>
 
 <div class="sheet" id="lock" hidden><div>
-  <h2>🔒 PIN দিন</h2><input type="password" inputmode="numeric" id="pinIn" autocomplete="off">
-  <div class="row"><button id="forgot">PIN ভুলে গেছি</button><button class="ok on" id="unlock">খুলুন</button></div>
+  <h2>Enter PIN</h2><input type="password" inputmode="numeric" id="pinIn" autocomplete="off">
+  <div class="row"><button id="forgot">Forgot PIN</button><button class="primary" id="unlock">Unlock</button></div>
 </div></div>
 <script>
 const KEY='streakreport.v1', $=id=>document.getElementById(id);
@@ -189,52 +179,56 @@ function runs(){
   return{out,best,cur};
 }
 const pct=(a,b)=>b?Math.round(a*100/b):0;
-const barRow=(label,c,n)=>`<div class="bar"><span>${label}</span><s><i style="width:${pct(c,n)}%"></i></s><span>${n?BN(pct(c,n))+'%':'–'}</span></div>`;
+const barRow=(label,c,n)=>`<div class="bar"><span>${label}</span><s><i style="width:${pct(c,n)}%"></i></s><span>${n?pct(c,n)+'%':'–'}</span></div>`;
 
+const fmt=(d,o)=>d.toLocaleDateString('en-GB',o);
+const days_=n=>n+(n===1?' day':' days');
 function render(){
   const {out,best,cur}=runs(),t=key(now),entries=Object.entries(data).filter(([k])=>k<=t);
-  $('today').textContent=now.toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long'});
-  $('cur').textContent=BN(cur);
-  $('sun').style.transform=`translateY(${-(best?cur/best:0)*58}px)`;
-  $('msg').textContent=!entries.length?'আজকের দিন বসান, বা ক্যালেন্ডারে আগের দিনে ট্যাপ করুন।':cur&&cur>=best?'এটাই আপনার সেরা দফা।':cur?`সেরা ${BN(best)} পার করতে আর ${BN(best-cur+1)} দিন।`:'পরের clean দিন থেকেই নতুন শুরু।';
+  $('today').textContent=fmt(now,{weekday:'long',day:'numeric',month:'long'});
+  $('cur').textContent=cur;
+  $('meter').style.width=(best?cur*100/best:0)+'%';
+  $('msg').textContent=!entries.length?'Mark today, or tap past dates in the calendar.':cur&&cur>=best?'This is your best streak so far.':cur?`${days_(best-cur+1)} to beat your best of ${best}.`:`Best streak: ${days_(best)}. The next clean day starts a new one.`;
   $('ok').classList.toggle('on',data[t]==='c');$('no').classList.toggle('on',data[t]==='x');
+  const mon=add(now,-((now.getDay()+6)%7));
+  $('strip').innerHTML=Array.from({length:7},(_,i)=>{const d=add(mon,i),k=key(d),v=data[k];return`<div class="${k===t?'t':''}"><small>${fmt(d,{weekday:'narrow'})}</small><b class="${v||''}">${v==='c'?'✓':v==='x'?'✕':''}</b></div>`}).join('');
 
   const mk=t.slice(0,7),inM=entries.filter(([k])=>k.startsWith(mk)),total=entries.filter(([,v])=>v==='c').length;
-  $('tiles').innerHTML=[[BN(best),'সেরা streak'],[BN(inM.filter(([,v])=>v==='c').length)+'/'+BN(now.getDate()),'এই মাসে clean'],[BN(pct(total,entries.length))+'%','সফলতা']]
-    .map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('');
+  $('tiles').innerHTML=[['Best',best,'days'],['This month',inM.filter(([,v])=>v==='c').length+'/'+now.getDate(),'clean days'],['Success',pct(total,entries.length)+'%','of entries']]
+    .map(([a,b,c])=>`<div><small>${a}</small><b>${b}</b><small>${c}</small></div>`).join('');
 
-  $('month').textContent=view.toLocaleDateString('bn-BD',{month:'long',year:'numeric'});
+  $('month').textContent=fmt(view,{month:'long',year:'numeric'});
   const y=view.getFullYear(),m=view.getMonth(),len=new Date(y,m+1,0).getDate();
-  $('cal').innerHTML=['র','সো','ম','বু','বৃ','শু','শ'].map(d=>`<small>${d}</small>`).join('')+'<span></span>'.repeat(view.getDay())+
-    Array.from({length:len},(_,i)=>{const d=new Date(y,m,i+1,12),k=key(d);return`<button data-k="${k}" class="${data[k]||''} ${k===t?'t':''}" ${d>now?'disabled':''} aria-label="${k} ${data[k]==='c'?'clean':data[k]==='x'?'fall':'খালি'}">${BN(i+1)}</button>`}).join('');
+  $('cal').innerHTML=['S','M','T','W','T','F','S'].map(d=>`<small>${d}</small>`).join('')+'<span></span>'.repeat(view.getDay())+
+    Array.from({length:len},(_,i)=>{const d=new Date(y,m,i+1,12),k=key(d);return`<button data-k="${k}" class="${data[k]||''} ${k===t?'t':''}" ${d>now?'disabled':''} aria-label="${k} ${data[k]==='c'?'clean':data[k]==='x'?'relapse':'no entry'}">${i+1}</button>`}).join('');
   $('next').disabled=y===now.getFullYear()&&m===now.getMonth();
 
   const days=Array.from({length:30},(_,i)=>add(now,i-29)),vals=days.map(d=>out[key(d)]||0),max=Math.max(4,...vals);
   const X=i=>22+i*(296/29),Y=v=>108-v/max*100,pts=vals.map((v,i)=>X(i)+','+Y(v)).join(' ');
-  $('trend').innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5ee6b5" stop-opacity=".4"/><stop offset="1" stop-color="#5ee6b5" stop-opacity="0"/></linearGradient></defs>`+
-    [0,Math.round(max/2),max].map(v=>`<line x1="22" x2="318" y1="${Y(v)}" y2="${Y(v)}" stroke="#282c66"/><text x="0" y="${Y(v)+3}">${BN(v)}</text>`).join('')+
-    `<polygon points="22,108 ${pts} 318,108" fill="url(#g)"/><polyline points="${pts}" fill="none" stroke="#5ee6b5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+
-    days.map((d,i)=>data[key(d)]==='x'?`<circle cx="${X(i)}" cy="108" r="4" fill="#ff6b7a"/>`:'').join('')+
-    [0,15,29].map(i=>`<text x="${X(i)}" y="126" text-anchor="${i?i===29?'end':'middle':'start'}">${days[i].toLocaleDateString('bn-BD',{day:'numeric',month:'short'})}</text>`).join('');
+  $('trend').innerHTML=[0,Math.round(max/2),max].map(v=>`<line x1="22" x2="318" y1="${Y(v)}" y2="${Y(v)}" stroke="#242a32"/><text x="0" y="${Y(v)+3}">${v}</text>`).join('')+
+    `<polygon points="22,108 ${pts} 318,108" fill="#10b981" fill-opacity=".12"/><polyline points="${pts}" fill="none" stroke="#10b981" stroke-width="2" stroke-linejoin="round"/>`+
+    days.map((d,i)=>data[key(d)]==='x'?`<circle cx="${X(i)}" cy="108" r="3.5" fill="#f87171"/>`:'').join('')+
+    [0,15,29].map(i=>`<text x="${X(i)}" y="126" text-anchor="${i?i===29?'end':'middle':'start'}">${fmt(days[i],{day:'numeric',month:'short'})}</text>`).join('');
 
   let h='';for(let d=add(now,-now.getDay()-25*7);d<=now;d=add(d,1))h+=`<i class="${data[key(d)]||''}" title="${key(d)}"></i>`;
   $('heat').innerHTML=h;$('heat').scrollLeft=999;
-
-  $('months').innerHTML=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1,12),p=key(d).slice(0,7),l=entries.filter(([k])=>k.startsWith(p));return barRow(d.toLocaleDateString('bn-BD',{month:'short'}),l.filter(([,v])=>v==='c').length,l.length)}).join('');
-  $('week').innerHTML=['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি'].map((n,i)=>{const l=entries.filter(([k])=>parse(k).getDay()===i);return barRow(n,l.filter(([,v])=>v==='c').length,l.length)}).join('');
+  $('months').innerHTML=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1,12),p=key(d).slice(0,7),l=entries.filter(([k])=>k.startsWith(p));return barRow(fmt(d,{month:'short'}).slice(0,3),l.filter(([,v])=>v==='c').length,l.length)}).join('');
+  $('week').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((n,i)=>{const l=entries.filter(([k])=>parse(k).getDay()===i);return barRow(n,l.filter(([,v])=>v==='c').length,l.length)}).join('');
+  $('badges').innerHTML=[3,7,14,30,90,365].map(n=>`<div class="${best>=n?'on':''}">${n}</div>`).join('');
   renderNotes();
-  $('badges').innerHTML=[3,7,14,30,90,365].map(n=>`<div class="${best>=n?'on':''}"><b>${BN(n)}</b>${best>=n?'পেয়েছেন':'বাকি'}</div>`).join('');
 }
 
 // ---------- notes ----------
 const LKEY='streakreport.log.v1', SKEY='streakreport.settings.v1';
-const PLACES=['ঘর','বিছানা','বাথরুম','পড়ার টেবিল','বাইরে'];
-const FEEL=['stress','একা','বিরক্ত','ক্লান্ত','রাগ','মন খারাপ','ঘুম আসছিল না','ভালোই ছিলাম'];
-const TRIG=['রাতে ফোন','সোশ্যাল মিডিয়া','অলস সময়','পড়ার চাপ','ঝগড়া','দেরিতে ঘুম','অন্য কিছু'];
-const ACTS=['ঘর থেকে বের হওয়া','ফোন দূরে রাখা','ওযু করা','হাঁটা বা ব্যায়াম','কাউকে ফোন করা'];
+const PLACES=['Room','Bed','Bathroom','Study desk','Outside'];
+const FEEL=['Stressed','Lonely','Bored','Tired','Angry','Low','Could not sleep','Fine'];
+const TRIG=['Phone at night','Social media','Idle time','Study pressure','Argument','Staying up late','Something else'];
+const ACTS=['Leave the room','Put the phone away','Make wudu','Walk or exercise','Call someone'];
+// entries saved by the earlier Bangla version
+const OLD={'ঘর':'Room','বিছানা':'Bed','বাথরুম':'Bathroom','পড়ার টেবিল':'Study desk','বাইরে':'Outside','stress':'Stressed','একা':'Lonely','বিরক্ত':'Bored','ক্লান্ত':'Tired','রাগ':'Angry','মন খারাপ':'Low','ঘুম আসছিল না':'Could not sleep','ভালোই ছিলাম':'Fine','রাতে ফোন':'Phone at night','সোশ্যাল মিডিয়া':'Social media','অলস সময়':'Idle time','পড়ার চাপ':'Study pressure','ঝগড়া':'Argument','দেরিতে ঘুম':'Staying up late','অন্য কিছু':'Something else','ঘর থেকে বের হওয়া':'Leave the room','ফোন দূরে রাখা':'Put the phone away','ওযু করা':'Make wudu','হাঁটা বা ব্যায়াম':'Walk or exercise','কাউকে ফোন করা':'Call someone'};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const str=v=>typeof v==='string'?v.slice(0,4000):'';
-const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,20):[];
+const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,20).map(x=>OLD[x]||x):[];
 const cleanLog=l=>(Array.isArray(l)?l:[]).filter(e=>e&&(e.type==='fall'||e.type==='urge')&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).map(e=>({id:str(e.id)||newId(),type:e.type,date:e.date,time:/^\d{2}:\d{2}$/.test(e.time)?e.time:'',place:arr(e.place),feel:arr(e.feel),trig:arr(e.trig),act:arr(e.act),note:str(e.note),plan:str(e.plan)}));
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -247,7 +241,8 @@ function chips(id,list){$(id).innerHTML=list.map(x=>`<button type="button" aria-
 const picked=id=>[...$(id).querySelectorAll('.on')].map(b=>b.textContent);
 function openForm(t,date){
   tick();type=t;const n=new Date();
-  $('fTitle').textContent=t==='fall'?'কী হয়েছিল? সৎভাবে লিখুন, নিজেকে দোষ দেওয়ার জন্য নয়':'দারুণ, সামলেছেন! কী কাজ করল?';
+  $('fTitle').textContent=t==='fall'?'Log a relapse':'Log a resisted urge';
+  $('fSub').textContent=t==='fall'?'This is for understanding the pattern, not for blame.':'Well done. Note what worked.';
   $('fDate').value=date||key(now);$('fDate').max=key(now);
   $('fTime').value=(date&&date!==key(now))?'':pad(n.getHours())+':'+pad(n.getMinutes());
   chips('fPlace',PLACES);chips('fFeel',FEEL);chips('fTrig',TRIG);chips('fAct',acts());
@@ -258,76 +253,66 @@ $('form').addEventListener('click',e=>{if(e.target.closest('.chips'))if(e.target
 $('fCancel').onclick=()=>$('form').hidden=true;
 $('fSave').onclick=()=>{
   const date=$('fDate').value;tick();
-  if(!date||date>key(now))return alert('সঠিক তারিখ দিন।');
+  if(!date||date>key(now))return alert('Choose a valid date.');
   log.push({id:newId(),type,date,time:$('fTime').value,place:picked('fPlace'),feel:picked('fFeel'),trig:picked('fTrig'),act:type==='urge'?picked('fAct'):[],note:$('fNote').value.trim(),plan:$('fPlan').value.trim()});
   write(LKEY,log);$('form').hidden=true;
   if(type==='fall')set(date,'x');else render();
 };
 
 // ---------- pattern analysis (all on this device) ----------
-const DAYN=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
-const SLOT=['রাত ১২টা–ভোর ৬টা','সকাল ৬টা–দুপুর ১২টা','দুপুর ১২টা–সন্ধ্যা ৬টা','সন্ধ্যা ৬টা–রাত ১২টা'];
-const BN=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const DAYN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const SLOT=['12 AM – 6 AM','6 AM – 12 PM','12 PM – 6 PM','6 PM – 12 AM'];
 const gapDays=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const count=list=>{const m={};list.forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
 function analyse(){
   const t=key(now),marked=Object.keys(data).filter(k=>k<=t).sort(),falls=marked.filter(k=>data[k]==='x');
   const notes=log.filter(e=>e.type==='fall'&&data[e.date]==='x'),urges=log.filter(e=>e.type==='urge');
-  const out={falls:falls.length,cards:[],risk:[]};
-  const say=(text,warn)=>out.cards.push({text,warn});
-  // cycle: gaps between fall days
+  const out={falls:falls.length,rows:[],risk:[]};
+  const row=(label,value,sub,warn)=>out.rows.push({label,value,sub,warn});
   const gaps=falls.slice(1).map((k,i)=>gapDays(falls[i],k));
   if(gaps.length>=4){
-    const g=[...gaps].sort((a,b)=>a-b),q=p=>g[Math.round((g.length-1)*p)],lo=q(.25),hi=q(.75),med=q(.5),since=gapDays(falls[falls.length-1],t);
-    out.cycle={lo,med,hi,since};
-    say(`🔁 <b>Cycle:</b> সাধারণত ${lo===hi?BN(lo):BN(lo)+'–'+BN(hi)} দিন পরপর fall হচ্ছে (মাঝামাঝি ${BN(med)} দিন)। শেষ fall-এর পর আজ ${BN(since)} দিন।`);
-    if(since>=lo&&since<=hi&&since>0)out.risk.push('আপনার সাধারণ cycle-এর সময় চলছে');
+    const g=[...gaps].sort((a,b)=>a-b),q=p=>g[Math.round((g.length-1)*p)],lo=q(.25),hi=q(.75),since=gapDays(falls[falls.length-1],t);
+    row('Typical cycle',lo===hi?'Every '+days_(lo):`Every ${lo}–${hi} days`,`${days_(since)} since the last relapse`);
+    if(since>=lo&&since<=hi&&since>0)out.risk.push('you are in your usual cycle window');
     const chain=gaps.filter(x=>x<=2).length;
-    if(chain>=3&&chain/gaps.length>=.4){say(`⛓️ <b>পরপর fall:</b> ${BN(pct(chain,gaps.length))}% ক্ষেত্রে আগের fall-এর ২ দিনের মধ্যে আবার হয়েছে। Fall-এর পরের ২ দিন বাড়তি সতর্ক থাকুন।`,1);if(since>0&&since<=2)out.risk.push('সম্প্রতি fall হয়েছে')}
+    if(chain>=3&&chain/gaps.length>=.4){row('Repeat relapses',pct(chain,gaps.length)+'% within 2 days','Take extra care for 2 days after one',1);if(since>0&&since<=2)out.risk.push('a relapse was recent')}
   }
-  // weekday: only if clearly above own average
   if(falls.length>=5){
     const base=falls.length/marked.length;
     const w=DAYN.map((n,i)=>{const m=marked.filter(k=>parse(k).getDay()===i),f=m.filter(k=>data[k]==='x').length;return{i,n,f,r:m.length?f/m.length:0}}).filter(x=>x.f>=3&&x.r>=base*1.5).sort((a,b)=>b.r-a.r)[0];
-    if(w){say(`📅 <b>${w.n}</b> তুলনামূলক কঠিন: এই বারে ${BN(Math.round(w.r*100))}% দিন fall, গড়ে ${BN(Math.round(base*100))}%।`,1);if(now.getDay()===w.i)out.risk.push(`আজ ${w.n}`)}
+    if(w){row('Hardest day',w.n,`${Math.round(w.r*100)}% relapse rate, ${Math.round(base*100)}% on average`,1);if(now.getDay()===w.i)out.risk.push(`it is ${w.n}`)}
   }
   const timed=notes.filter(e=>e.time);
   if(timed.length>=4){
     const c=[0,0,0,0];timed.forEach(e=>c[Math.floor(+e.time.slice(0,2)/6)]++);const i=c.indexOf(Math.max(...c));
-    if(c[i]>=3&&c[i]/timed.length>=.4){say(`🕒 <b>ঝুঁকির সময়:</b> ${SLOT[i]} (${BN(timed.length)}টির মধ্যে ${BN(c[i])}টি)।`,1);if(Math.floor(new Date().getHours()/6)===i)out.risk.push('এই সময়টা আপনার জন্য কঠিন')}
+    if(c[i]>=3&&c[i]/timed.length>=.4){row('High-risk time',SLOT[i],`${c[i]} of ${timed.length} relapses`,1);if(Math.floor(new Date().getHours()/6)===i)out.risk.push('this is your high-risk time')}
   }
-  if(notes.length>=3)[['trig','⚡ সবচেয়ে বেশি যা থেকে শুরু'],['feel','💭 আগে যে অনুভূতি বেশি'],['place','📍 যে জায়গায় বেশি']].forEach(([f,label])=>{
+  if(notes.length>=3)[['trig','Common trigger'],['feel','Common feeling before'],['place','Common place']].forEach(([f,label])=>{
     const top=count(notes.flatMap(e=>[...new Set(e[f])])).filter(([,n])=>n>=2&&n/notes.length>=.4).slice(0,3);
-    if(top.length)say(`${label}: `+top.map(([x,n])=>`<b>${esc(x)}</b> (${BN(n)}/${BN(notes.length)})`).join(', '));
+    if(top.length)row(label,top.map(([x])=>x).join(', '),top.map(([,n])=>`${n} of ${notes.length}`).join(', ')+' relapses');
   });
   const helped=count(urges.flatMap(e=>e.act)).slice(0,3);
-  if(helped.length)say('💪 <b>আপনার যা কাজে লাগে:</b> '+helped.map(([x,n])=>`${esc(x)} (${BN(n)} বার)`).join(', '));
-  if(urges.length)say(`🛡️ ${BN(urges.length)} বার ইচ্ছা সামলেছেন।`);
-  // progress: last 30 days against the 30 before
+  if(helped.length)row('What helps you',helped.map(([x])=>x).join(', '),'From urges you resisted');
+  if(urges.length)row('Urges resisted',urges.length);
   const win=(a,b)=>{const m=marked.filter(k=>{const d=gapDays(k,t);return d>=a&&d<b});return{n:m.length,r:pct(m.filter(k=>data[k]==='c').length,m.length)}};
-  const cur=win(0,30),old=win(30,60);
-  if(cur.n>=10&&old.n>=10)say(cur.r>=old.r?`📈 শেষ ৩০ দিনে clean ${BN(cur.r)}%, আগের ৩০ দিনে ছিল ${BN(old.r)}%।`:`📉 শেষ ৩০ দিনে clean ${BN(cur.r)}%, আগে ছিল ${BN(old.r)}%। কী বদলেছে নোটে দেখুন।`,cur.r<old.r);
-  // this month's runs
+  const cur=win(0,30),prev=win(30,60);
+  if(cur.n>=10&&prev.n>=10)row('Last 30 days',cur.r+'% clean',`Previous 30 days: ${prev.r}%`,cur.r<prev.r);
   const list=[];let from=null,len=0,last;
   for(let d=new Date(now.getFullYear(),now.getMonth(),1,12);d<=now;d=add(d,1)){
     if(data[key(d)]==='c'){if(!len)from=d.getDate();len++;last=d.getDate()}else if(len){list.push([from,last,len]);len=0}
   }
   if(len)list.push([from,last,len]);
-  if(list.length)say('🧩 <b>এই মাসের দফা:</b> '+list.map(([a,b,n])=>`${a===b?BN(a):BN(a)+'–'+BN(b)} তারিখ (${BN(n)} দিন)`).join(', ')+`। গড় ${BN(+(list.reduce((s,x)=>s+x[2],0)/list.length).toFixed(1))} দিন।`);
+  if(list.length)row('Streaks this month',list.map(x=>x[2]).join(', ')+' days',`Average ${+(list.reduce((s,x)=>s+x[2],0)/list.length).toFixed(1)} days. Dates: ${list.map(([a,b])=>a===b?a:a+'–'+b).join(', ')}`);
   return out;
 }
 function renderNotes(){
-  const a=analyse();
-  const row=(text,warn)=>{const i=text.indexOf(' ');return`<div class="ins ${warn?'warn':''}"><span>${text.slice(0,i)}</span><div>${text.slice(i+1)}</div></div>`};
-  const risk=a.risk.length?row(`⚠️ <b>আজ একটু সাবধান:</b> ${a.risk.join(', ')}। আগে থেকেই ঠিক করে রাখুন কী করবেন।`,1):'';
-  $('riskHome').innerHTML=risk;
-  let h=risk+a.cards.map(c=>row(c.text,c.warn)).join('');
-  if(a.falls<5)h+=`<p class="mute" style="margin-top:10px">Cycle ধরতে অন্তত ৫টি fall-এর দিন দরকার (এখন ${BN(a.falls)})। সময় ও trigger-এর জন্য নোট লিখুন। পুরনো দিন ক্যালেন্ডারে বসালেও কাজ হবে।</p>`;
-  else h+='<p class="mute" style="margin-top:10px">এগুলো আপনার লেখা তথ্যের হিসাব, ভবিষ্যদ্বাণী নয়। যত বেশি লিখবেন, তত নির্ভরযোগ্য।</p>';
-  $('insights').innerHTML=h;
-  $('list').innerHTML=[...log].sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time)).slice(0,30).map(e=>`<div class="item"><button data-del="${esc(e.id)}">মুছুন</button><b>${e.type==='fall'?'✕ Fall':'🛡️ Urge'}</b> <small>${e.date} ${e.time}</small>\n<small>${esc([...e.place,...e.feel,...e.trig,...e.act].join(' · '))}</small>${e.note?'\n'+esc(e.note):''}${e.plan?'\n➡️ '+esc(e.plan):''}</div>`).join('')||'<p class="empty">এখনো কোনো নোট নেই। কী হলো আর কেমন লাগল লিখলে প্যাটার্ন ধরা সহজ হবে।</p>';
+  const a=analyse(),risk=a.risk.length?`<div class="alert"><b>Take extra care today</b>${a.risk.join(', ').replace(/^./,c=>c.toUpperCase())}.</div>`:'';
+  $('riskHome').innerHTML=$('riskIns').innerHTML=risk;
+  $('insights').innerHTML=a.rows.map(r=>`<div class="kv ${r.warn?'warn':''}"><span>${r.label}</span><b>${esc(r.value)}</b>${r.sub?`<small>${esc(r.sub)}</small>`:''}</div>`).join('')+
+    `<p class="mute" style="margin-top:12px">${a.falls<5?`Cycle detection needs at least 5 relapse days (you have ${a.falls}). Notes unlock time and trigger patterns.`:'Calculated from your own entries. It is not a prediction.'}</p>`;
+  $('list').innerHTML=[...log].sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time)).slice(0,30).map(e=>`<div class="item"><header><div><b class="${e.type==='fall'?'x':'u'}">${e.type==='fall'?'Relapse':'Urge resisted'}</b> <small>${fmt(parse(e.date),{day:'numeric',month:'short'})} ${e.time}</small></div><button data-del="${esc(e.id)}">Delete</button></header><small>${esc([...e.place,...e.feel,...e.trig,...e.act].join(', '))}</small>${e.note?`<p>${esc(e.note)}</p>`:''}${e.plan?`<p class="mute">Next time: ${esc(e.plan)}</p>`:''}</div>`).join('')||'<p class="empty">No notes yet. Writing down what happened makes patterns easier to find.</p>';
 }
-$('list').onclick=e=>{const id=e.target.dataset.del;if(id&&confirm('এই নোট মুছবেন?')){log=log.filter(x=>x.id!==id);write(LKEY,log);render()}};
+$('list').onclick=e=>{const id=e.target.dataset.del;if(id&&confirm('Delete this note?')){log=log.filter(x=>x.id!==id);write(LKEY,log);render()}};
 $('addFall').onclick=()=>openForm('fall');$('addUrge').onclick=()=>openForm('urge');
 
 // ---------- SOS ----------
@@ -335,8 +320,8 @@ let timer;
 const stop=()=>{clearInterval(timer);$('help').hidden=true};
 $('sos').onclick=()=>{
   const end=Date.now()+6e5,show=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$('clock').textContent=Math.floor(s/60)+':'+pad(s%60)};
-  $('acts').innerHTML=acts().map(x=>`<div class="ins">${esc(x)}</div>`).join('');
-  $('letter').textContent=str(cfg.letter)||'আগের কষ্টটা মনে করো। এই মুহূর্তটা পার হয়ে যাবে। তুমি আগেও পেরেছ।';
+  $('acts').innerHTML=acts().map(x=>`<div class="kv">${esc(x)}</div>`).join('');
+  $('letter').textContent=str(cfg.letter)||'This moment will pass. You have got through it before.';
   clearInterval(timer);show();timer=setInterval(show,500);$('help').hidden=false;$('help').scrollTop=0;
 };
 $('hClose').onclick=stop;$('hDone').onclick=()=>{stop();openForm('urge')};
@@ -348,16 +333,16 @@ $('pSave').onclick=()=>{cfg.acts=$('pActs').value.split('\n').map(x=>x.trim()).f
 const hash=async v=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('streakreport:'+v)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 function lock(){if(!cfg.pin)return;$('lock').hidden=false;document.querySelectorAll('main,.bottom,.sheet:not(#lock)').forEach(x=>x.style.visibility='hidden');$('pinIn').value=''}
 function open_(){$('lock').hidden=true;document.querySelectorAll('main,.bottom,.sheet').forEach(x=>x.style.visibility='')}
-$('unlock').onclick=async()=>{if(await hash($('pinIn').value)===cfg.pin)open_();else{alert('PIN মেলেনি');$('pinIn').value=''}};
+$('unlock').onclick=async()=>{if(await hash($('pinIn').value)===cfg.pin)open_();else{alert('Wrong PIN');$('pinIn').value=''}};
 $('pinIn').onkeydown=e=>{if(e.key==='Enter')$('unlock').click()};
-$('forgot').onclick=()=>{if(confirm('PIN ছাড়া খুলতে হলে সব ডেটা মুছে যাবে। মুছবেন?')){[KEY,LKEY,SKEY].forEach(k=>localStorage.removeItem(k));location.reload()}};
+$('forgot').onclick=()=>{if(confirm('Without the PIN, all data must be erased. Erase everything?')){[KEY,LKEY,SKEY].forEach(k=>localStorage.removeItem(k));location.reload()}};
 $('pinBtn').onclick=async()=>{
-  const v=prompt(cfg.pin?'নতুন PIN (খালি রেখে OK দিলে lock বন্ধ)':'৪–৮ সংখ্যার PIN দিন');
+  const v=prompt(cfg.pin?'New PIN (leave empty to turn the lock off)':'Enter a 4–8 digit PIN');
   if(v===null)return;
-  if(v===''){delete cfg.pin;write(SKEY,cfg);return alert('PIN lock বন্ধ।')}
-  if(!/^\d{4,8}$/.test(v))return alert('৪–৮টি সংখ্যা দিন।');
-  if(prompt('আবার PIN দিন')!==v)return alert('দুইবার মেলেনি।');
-  cfg.pin=await hash(v);write(SKEY,cfg);alert('PIN lock চালু।');
+  if(v===''){delete cfg.pin;write(SKEY,cfg);return alert('PIN lock is off.')}
+  if(!/^\d{4,8}$/.test(v))return alert('Use 4 to 8 digits.');
+  if(prompt('Enter the PIN again')!==v)return alert('The PINs did not match.');
+  cfg.pin=await hash(v);write(SKEY,cfg);alert('PIN lock is on.');
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
 
