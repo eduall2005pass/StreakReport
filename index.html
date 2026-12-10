@@ -1,111 +1,138 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0d10">
+<meta name="theme-color" content="#121433">
 <title>StreakReport</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;700&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0d10;--card:#14171b;--tile:#1b1f25;--line:#252b33;--text:#f1f5f9;--mute:#94a3b8;--green:#10b981;--mint:#34d399;--red:#ef4444;--amber:#f59e0b}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(600px 320px at 50% -80px,#10b98122,transparent),var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,Roboto,sans-serif;padding:20px 16px 40px;min-height:100vh}
-main{max-width:520px;margin:auto;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-header{display:flex;justify-content:space-between;align-items:baseline}
-h1{font-size:24px;letter-spacing:-.5px}h1 span{color:var(--mint)}
-h2{font-size:17px;margin-bottom:12px}
-small,.mute{color:var(--mute);font-size:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
-.hero{text-align:center}
-.ring{position:relative;width:210px;margin:0 auto 14px}
-.ring svg{display:block;width:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:14;stroke-linecap:round}
-.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring b{font-size:64px;line-height:1;font-variant-numeric:tabular-nums}
-button{font:inherit;color:var(--text);background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer}
-button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-button:disabled{opacity:.35;cursor:default}
-.row{display:flex;gap:10px;margin-top:14px}.row button{flex:1}
-.ok.on{background:var(--green);border-color:var(--green);color:#04251a;font-weight:700}
-.no.on{background:var(--red);border-color:var(--red);font-weight:700}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
-.tile b{display:block;font-size:24px}
-.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.nav button{padding:6px 14px}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
-.grid button{aspect-ratio:1;padding:0;border-radius:11px;font-size:13px}
-.grid button.c{background:var(--green);border-color:var(--green);color:#04251a;font-weight:700}
-.grid button.x{background:#3a1a1d;border-color:var(--red);color:#fca5a5;font-weight:700}
-.grid button.t{box-shadow:0 0 0 2px var(--text)}
-.chart{display:block;width:100%;height:auto;overflow:visible}
-.chart text{fill:var(--mute);font-size:10px}
-.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:3px;overflow-x:auto;padding-bottom:6px}
-.heat i{border-radius:3px;background:var(--tile)}.heat i.c{background:var(--green)}.heat i.x{background:var(--red)}
-.bar{display:grid;grid-template-columns:36px 1fr 40px;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:var(--mute)}
-.bar s{display:block;height:10px;background:var(--tile);border-radius:9px;overflow:hidden;text-decoration:none}
-.bar s i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--mint))}
-.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.badges div{background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:12px 4px;opacity:.4}
-.badges div.on{opacity:1;border-color:var(--amber);background:#2a2112}
-.badges b{display:block;font-size:20px}
-textarea,input,select{width:100%;font:inherit;color:var(--text);background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:4px;color-scheme:dark}
-label{display:block;margin-top:12px;font-size:13px;color:var(--mute)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{padding:7px 11px;border-radius:99px;font-size:13px}
-.chips button.on{background:var(--green);border-color:var(--green);color:#04251a;font-weight:700}
-.sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px 16px 40px;z-index:5}.sheet>div{max-width:520px;margin:auto}
-#lock{z-index:9;text-align:center;padding-top:20vh}
+:root{--bg:#121433;--card:#1d2050;--soft:#282c66;--text:#f4f3ff;--mute:#a9acda;--mint:#5ee6b5;--coral:#ff6b7a;--dawn:#ffb38a;--display:'Baloo Da 2','Hind Siliguri',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font:16px/1.55 'Hind Siliguri',system-ui,sans-serif;min-height:100vh;color-scheme:dark}
+main{max-width:480px;margin:auto;padding:18px 16px 112px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1,h2,.num{font-family:var(--display);line-height:1.25}
+h1{font-size:23px}h2{font-size:19px;margin-bottom:12px}
+small,.mute{color:var(--mute);font-size:13px}h2 small{font-family:'Hind Siliguri',sans-serif;font-weight:400;margin-left:4px}
+.tab{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.card{background:var(--card);border-radius:24px;padding:18px}
+button{font:600 15px 'Hind Siliguri',system-ui,sans-serif;color:var(--text);background:var(--soft);border:0;border-radius:16px;padding:12px 14px;cursor:pointer}
+button:active{transform:scale(.97)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--dawn);outline-offset:2px}
+button:disabled{opacity:.3;cursor:default;transform:none}
+.row{display:flex;gap:10px;margin-top:12px}.row button{flex:1}
+.hero{position:relative;overflow:hidden;border-radius:30px;background:linear-gradient(180deg,#232663 0%,#4b3b85 55%,#b4608c 82%,#ffb38a 100%);height:320px;text-align:center}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+#sun{transition:transform .9s cubic-bezier(.3,.8,.3,1)}
+.hero .txt{position:relative;padding-top:18px}
+#cur{display:block;font:700 96px/1.05 var(--display);text-shadow:0 4px 24px #12143388}
+.hero .lbl{font-size:17px;font-weight:500}
+#msg{margin:4px 24px 0;font-size:14px;color:#e9e6ff}
+.ok,.no{padding:15px 10px;font-size:16px;background:var(--card)}
+.ok{box-shadow:inset 0 0 0 2px #5ee6b555}.no{box-shadow:inset 0 0 0 2px #ff6b7a55}
+.ok.on{background:var(--mint);color:#0c2f24}.no.on{background:var(--coral);color:#3b0710}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:24px;padding:14px 4px;text-align:center}
+.tiles div+div{border-left:1px solid var(--soft)}
+.tiles b{display:block;font:700 28px/1.2 var(--display)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.nav h2{margin:0}.nav button{width:42px;padding:6px;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;text-align:center}
+.grid button{aspect-ratio:1;padding:0;border-radius:50%;font-weight:500;font-size:14px;background:transparent}
+.grid button.c{background:var(--mint);color:#0c2f24;font-weight:600}
+.grid button.x{background:var(--coral);color:#3b0710;font-weight:600}
+.grid button.t{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--dawn)}
+.chart{display:block;width:100%;height:auto;overflow:visible}.chart text{fill:var(--mute);font-size:10px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:3px;overflow-x:auto;padding-bottom:6px}
+.heat i{border-radius:4px;background:var(--soft)}.heat i.c{background:var(--mint)}.heat i.x{background:var(--coral)}
+.legend{display:flex;gap:14px;margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.bar{display:grid;grid-template-columns:52px 1fr 42px;gap:10px;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
+.bar s{display:block;height:10px;background:var(--soft);border-radius:9px;overflow:hidden;text-decoration:none}
+.bar s i{display:block;height:100%;border-radius:9px;background:var(--mint)}
+.badges{display:flex;justify-content:space-between;text-align:center;gap:4px}
+.badges div{flex:1;font-size:12px;color:var(--mute)}
+.badges b{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 4px;border-radius:50%;background:var(--soft);font:700 16px var(--display)}
+.badges .on b{background:linear-gradient(160deg,#ffd29a,#ff8f8f);color:#3b1420}
+.ins{display:flex;gap:12px;background:var(--card);border-radius:20px;padding:14px;margin-bottom:10px}
+.ins>span{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:var(--soft);font-size:19px}
+.ins.warn{background:#4a2f55}
+#riskHome:empty{display:none}#riskHome .ins{margin:0}
+#list .item{background:var(--card);border-radius:20px;padding:14px;margin-top:10px;overflow-wrap:anywhere;white-space:pre-wrap}
+.item button{float:right;padding:2px 10px;font-size:12px;border-radius:10px}
+.empty{text-align:center;padding:36px 20px;color:var(--mute)}
+.set{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:var(--card);border-radius:20px;padding:16px;font-size:16px}
+.set small{font-weight:400}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:3;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;max-width:480px;margin:auto;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:#1a1d48f5;border-radius:26px 26px 0 0}
+.bottom button{background:none;padding:2px 0;font-size:12px;font-weight:500;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:12px}
+.bottom svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bottom button[aria-current=page]{color:var(--dawn)}
+.bottom #sos{width:64px;height:64px;margin:-30px auto 0;border-radius:50%;justify-content:center;background:linear-gradient(160deg,#ffd29a,#ff7a93);color:#3b1420;font:700 17px var(--display);box-shadow:0 0 0 6px var(--bg)}
+.sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:24px 16px 40px;z-index:5}.sheet>div{max-width:480px;margin:auto}
+textarea,input{width:100%;font:inherit;color:var(--text);background:var(--card);border:0;border-radius:14px;padding:12px;margin-top:6px}
+label{display:block;margin-top:16px;font-weight:600;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips button{padding:8px 14px;border-radius:99px;font-weight:500;font-size:14px;background:var(--card)}
+.chips button.on{background:var(--dawn);color:#3b1420}
+#form .sheet-actions{position:sticky;bottom:-40px;background:var(--bg);padding:10px 0 40px;margin-bottom:-40px}
+.sheet .ok.on{box-shadow:none}
+.timer{font:700 84px/1 var(--display);text-align:center;margin:26px 0;color:var(--dawn);font-variant-numeric:tabular-nums}
+#lock{z-index:9;text-align:center;padding-top:22vh}#pinIn{text-align:center;font-size:26px;letter-spacing:8px}
 [hidden]{display:none!important}
-.sos{width:100%;margin-top:10px;background:#2a2112;border-color:var(--amber);font-weight:700}
-.ins{background:var(--tile);border-left:3px solid var(--mint);border-radius:10px;padding:10px 12px;margin-top:8px}
-.ins.warn{border-color:var(--amber)}
-.item{border-top:1px solid var(--line);padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.item button{padding:2px 9px;font-size:12px;float:right}
-.timer{font-size:64px;text-align:center;font-weight:700;margin:16px 0;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Streak<span>Report</span></h1><small id="today"></small></header>
+<header><h1>StreakReport</h1><small id="today"></small></header>
 
-<section class="card hero">
-  <div class="ring">
-    <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" stroke="#1b1f25"/><circle id="arc" cx="100" cy="100" r="88" stroke="#10b981"/></svg>
-    <div><b id="cur">0</b><span class="mute">day streak</span></div>
-  </div>
-  <p id="msg" class="mute"></p>
-  <div class="row"><button class="ok" id="ok">✓ Clean today</button><button class="no" id="no">✕ Crossed</button></div>
-  <button class="sos" id="sos">🆘 এখন ইচ্ছা হচ্ছে</button>
-</section>
+<div class="tab" data-tab="home">
+  <section class="hero">
+    <svg viewBox="0 0 360 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g id="sun"><circle cx="180" cy="300" r="74" fill="#ffd29a" opacity=".18"/><circle cx="180" cy="300" r="52" fill="#ffd29a"/></g>
+      <path d="M0 268Q90 238 180 262T360 250V320H0Z" fill="#2c2764"/>
+      <path d="M0 294Q100 268 200 292T360 286V320H0Z" fill="#1d2050"/>
+    </svg>
+    <div class="txt"><b id="cur">0</b><span class="lbl">দিন টানা clean</span><p id="msg"></p></div>
+  </section>
+  <div class="row" style="margin:0"><button class="ok" id="ok">✓ আজ clean</button><button class="no" id="no">✕ আজ fall</button></div>
+  <div id="riskHome"></div>
+  <section class="tiles" id="tiles"></section>
+  <section class="card">
+    <div class="nav"><button id="prev" aria-label="আগের মাস">‹</button><h2 id="month"></h2><button id="next" aria-label="পরের মাস">›</button></div>
+    <div class="grid" id="cal"></div>
+    <p class="mute" style="margin-top:12px;text-align:center">তারিখে ট্যাপ: clean, fall, খালি</p>
+  </section>
+</div>
 
-<section class="card"><h2>আপনার প্যাটার্ন <small>নিজে থেকে বিশ্লেষণ</small></h2><div id="insights"></div></section>
-<section class="card">
-  <h2>নোট</h2>
-  <div class="row" style="margin-top:0"><button id="addFall">+ Fall নোট</button><button id="addUrge">+ Urge সামলেছি</button></div>
+<div class="tab" data-tab="pattern" hidden>
+  <section><h2>আপনার প্যাটার্ন</h2><div id="insights"></div></section>
+  <section class="card"><h2>Streak-এর ওঠানামা <small>৩০ দিন</small></h2><svg class="chart" id="trend" viewBox="0 0 320 130"></svg></section>
+  <section class="card"><h2>৬ মাসের ম্যাপ</h2><div class="heat" id="heat"></div><div class="legend mute"><span><i style="background:var(--mint)"></i>clean</span><span><i style="background:var(--coral)"></i>fall</span><span><i style="background:var(--soft)"></i>খালি</span></div></section>
+  <section class="card"><h2>মাস অনুযায়ী clean</h2><div id="months"></div></section>
+  <section class="card"><h2>বার অনুযায়ী clean</h2><div id="week"></div></section>
+  <section class="card"><h2>অর্জন <small>দিন</small></h2><div class="badges" id="badges"></div></section>
+</div>
+
+<div class="tab" data-tab="notes" hidden>
+  <div class="row" style="margin:0"><button class="no" id="addFall">+ Fall নোট</button><button class="ok" id="addUrge">+ সামলেছি</button></div>
   <div id="list"></div>
-</section>
+</div>
 
-<section class="tiles" id="tiles"></section>
-
-<section class="card">
-  <div class="nav"><button id="prev" aria-label="Previous month">‹</button><h2 id="month" style="margin:0"></h2><button id="next" aria-label="Next month">›</button></div>
-  <div class="grid" id="cal"></div>
-  <p class="mute" style="margin-top:10px">Tap a date: clean → crossed → empty</p>
-</section>
-
-<section class="card"><h2>Streak trend <small>last 30 days</small></h2><svg class="chart" id="trend" viewBox="0 0 320 130"></svg></section>
-<section class="card"><h2>Year map <small>last 26 weeks</small></h2><div class="heat" id="heat"></div></section>
-<section class="card"><h2>Clean rate by month</h2><div id="months"></div></section>
-<section class="card"><h2>Clean rate by weekday</h2><div id="week"></div></section>
-<section class="card"><h2>Milestones <small>from best streak</small></h2><div class="badges" id="badges"></div></section>
-
-<section class="card">
-  <h2>Backup</h2>
-  <p class="mute">Data stays only in this browser. Export a backup now and then.</p>
-  <div class="row"><button id="exp">Export</button><button id="imp">Import</button></div>
-  <div class="row"><button id="pinBtn">PIN lock</button><button id="planBtn">SOS সাজান</button></div>
+<div class="tab" data-tab="settings" hidden>
+  <button class="set" id="planBtn">SOS সাজান<small>নিজের কাজের তালিকা ও বার্তা</small></button>
+  <button class="set" id="pinBtn">PIN lock<small>অন্য কেউ যেন খুলতে না পারে</small></button>
+  <button class="set" id="exp">Backup নামান<small>দিন ও নোট একটি ফাইলে</small></button>
+  <button class="set" id="imp">Backup ফিরিয়ে আনুন<small>আগের ফাইল থেকে</small></button>
+  <p class="mute">আপনার ডেটা শুধু এই ব্রাউজারে থাকে।</p>
   <input type="file" id="file" accept="application/json,.json" hidden>
-</section>
+</div>
 </main>
+
+<nav class="bottom">
+  <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>আজ</button>
+  <button data-go="pattern"><svg viewBox="0 0 24 24"><path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/></svg>প্যাটার্ন</button>
+  <button id="sos" aria-label="এখন ইচ্ছা হচ্ছে">SOS</button>
+  <button data-go="notes"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg>নোট</button>
+  <button data-go="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>সেটিংস</button>
+</nav>
 
 <div class="sheet" id="form" hidden><div>
   <h2 id="fTitle"></h2>
@@ -117,7 +144,7 @@ label{display:block;margin-top:12px;font-size:13px;color:var(--mute)}
   <div id="actWrap"><label>কী করে সামলালেন</label><div class="chips" id="fAct"></div></div>
   <label>নিজের কথা: কেন হলো, কেমন লাগছে<textarea id="fNote" rows="4"></textarea></label>
   <label>পরেরবার কী করব<textarea id="fPlan" rows="2"></textarea></label>
-  <div class="row"><button id="fCancel">বাদ দিন</button><button class="ok on" id="fSave">সেভ</button></div>
+  <div class="row sheet-actions"><button id="fCancel">বাদ দিন</button><button class="ok on" id="fSave">সেভ</button></div>
 </div></div>
 
 <div class="sheet" id="help" hidden><div>
@@ -162,48 +189,41 @@ function runs(){
   return{out,best,cur};
 }
 const pct=(a,b)=>b?Math.round(a*100/b):0;
-const barRow=(label,c,n)=>`<div class="bar"><span>${label}</span><s><i style="width:${pct(c,n)}%"></i></s><span>${n?pct(c,n)+'%':'–'}</span></div>`;
+const barRow=(label,c,n)=>`<div class="bar"><span>${label}</span><s><i style="width:${pct(c,n)}%"></i></s><span>${n?BN(pct(c,n))+'%':'–'}</span></div>`;
 
 function render(){
   const {out,best,cur}=runs(),t=key(now),entries=Object.entries(data).filter(([k])=>k<=t);
-  $('today').textContent=now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
-  $('cur').textContent=cur;
-  const C=2*Math.PI*88,f=best?cur/best:0;
-  $('arc').style.strokeDasharray=C;$('arc').style.strokeDashoffset=C*(1-f);$('arc').style.opacity=f?1:0;
-  $('msg').textContent=!entries.length?'Mark today, or tap past dates in the calendar.':cur&&cur>=best?'🔥 This is your best run.':cur?`${best-cur+1} more to beat your best of ${best}.`:'A new run starts with the next clean day.';
+  $('today').textContent=now.toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long'});
+  $('cur').textContent=BN(cur);
+  $('sun').style.transform=`translateY(${-(best?cur/best:0)*58}px)`;
+  $('msg').textContent=!entries.length?'আজকের দিন বসান, বা ক্যালেন্ডারে আগের দিনে ট্যাপ করুন।':cur&&cur>=best?'এটাই আপনার সেরা দফা।':cur?`সেরা ${BN(best)} পার করতে আর ${BN(best-cur+1)} দিন।`:'পরের clean দিন থেকেই নতুন শুরু।';
   $('ok').classList.toggle('on',data[t]==='c');$('no').classList.toggle('on',data[t]==='x');
 
-  const mk=t.slice(0,7),inM=entries.filter(([k])=>k.startsWith(mk));
-  const total=entries.filter(([,v])=>v==='c').length;
-  $('tiles').innerHTML=[
-    ['Best streak',best+' days','all-time record'],
-    ['Clean this month',inM.filter(([,v])=>v==='c').length+' / '+now.getDate(),'days so far'],
-    ['Crossed this month',inM.filter(([,v])=>v==='x').length,'reset days'],
-    ['Success rate',pct(total,entries.length)+'%',total+' of '+entries.length+' marked']
-  ].map(([a,b,c])=>`<div class="tile"><span class="mute">${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+  const mk=t.slice(0,7),inM=entries.filter(([k])=>k.startsWith(mk)),total=entries.filter(([,v])=>v==='c').length;
+  $('tiles').innerHTML=[[BN(best),'সেরা streak'],[BN(inM.filter(([,v])=>v==='c').length)+'/'+BN(now.getDate()),'এই মাসে clean'],[BN(pct(total,entries.length))+'%','সফলতা']]
+    .map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('');
 
-  $('month').textContent=view.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  $('month').textContent=view.toLocaleDateString('bn-BD',{month:'long',year:'numeric'});
   const y=view.getFullYear(),m=view.getMonth(),len=new Date(y,m+1,0).getDate();
-  $('cal').innerHTML=['S','M','T','W','T','F','S'].map(d=>`<small>${d}</small>`).join('')+'<span></span>'.repeat(view.getDay())+
-    Array.from({length:len},(_,i)=>{const d=new Date(y,m,i+1,12),k=key(d);return`<button data-k="${k}" class="${data[k]||''} ${k===t?'t':''}" ${d>now?'disabled':''} aria-label="${k} ${data[k]==='c'?'clean':data[k]==='x'?'crossed':'empty'}">${i+1}</button>`}).join('');
+  $('cal').innerHTML=['র','সো','ম','বু','বৃ','শু','শ'].map(d=>`<small>${d}</small>`).join('')+'<span></span>'.repeat(view.getDay())+
+    Array.from({length:len},(_,i)=>{const d=new Date(y,m,i+1,12),k=key(d);return`<button data-k="${k}" class="${data[k]||''} ${k===t?'t':''}" ${d>now?'disabled':''} aria-label="${k} ${data[k]==='c'?'clean':data[k]==='x'?'fall':'খালি'}">${BN(i+1)}</button>`}).join('');
   $('next').disabled=y===now.getFullYear()&&m===now.getMonth();
 
   const days=Array.from({length:30},(_,i)=>add(now,i-29)),vals=days.map(d=>out[key(d)]||0),max=Math.max(4,...vals);
   const X=i=>22+i*(296/29),Y=v=>108-v/max*100,pts=vals.map((v,i)=>X(i)+','+Y(v)).join(' ');
-  $('trend').innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#10b981" stop-opacity=".45"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs>`+
-    [0,Math.round(max/2),max].map(v=>`<line x1="22" x2="318" y1="${Y(v)}" y2="${Y(v)}" stroke="#252b33"/><text x="0" y="${Y(v)+3}">${v}</text>`).join('')+
-    `<polygon points="22,108 ${pts} 318,108" fill="url(#g)"/><polyline points="${pts}" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linejoin="round"/>`+
-    days.map((d,i)=>data[key(d)]==='x'?`<circle cx="${X(i)}" cy="108" r="3.5" fill="#ef4444"/>`:'').join('')+
-    [0,15,29].map(i=>`<text x="${X(i)}" y="126" text-anchor="${i?i===29?'end':'middle':'start'}">${days[i].toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</text>`).join('');
+  $('trend').innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5ee6b5" stop-opacity=".4"/><stop offset="1" stop-color="#5ee6b5" stop-opacity="0"/></linearGradient></defs>`+
+    [0,Math.round(max/2),max].map(v=>`<line x1="22" x2="318" y1="${Y(v)}" y2="${Y(v)}" stroke="#282c66"/><text x="0" y="${Y(v)+3}">${BN(v)}</text>`).join('')+
+    `<polygon points="22,108 ${pts} 318,108" fill="url(#g)"/><polyline points="${pts}" fill="none" stroke="#5ee6b5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+
+    days.map((d,i)=>data[key(d)]==='x'?`<circle cx="${X(i)}" cy="108" r="4" fill="#ff6b7a"/>`:'').join('')+
+    [0,15,29].map(i=>`<text x="${X(i)}" y="126" text-anchor="${i?i===29?'end':'middle':'start'}">${days[i].toLocaleDateString('bn-BD',{day:'numeric',month:'short'})}</text>`).join('');
 
-  const start=add(now,-now.getDay()-25*7);
-  let h='';for(let d=start;d<=now;d=add(d,1))h+=`<i class="${data[key(d)]||''}" title="${key(d)}"></i>`;
+  let h='';for(let d=add(now,-now.getDay()-25*7);d<=now;d=add(d,1))h+=`<i class="${data[key(d)]||''}" title="${key(d)}"></i>`;
   $('heat').innerHTML=h;$('heat').scrollLeft=999;
 
-  $('months').innerHTML=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1,12),p=key(d).slice(0,7),l=entries.filter(([k])=>k.startsWith(p));return barRow(d.toLocaleDateString('en-GB',{month:'short'}),l.filter(([,v])=>v==='c').length,l.length)}).join('');
-  $('week').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((n,i)=>{const l=entries.filter(([k])=>parse(k).getDay()===i);return barRow(n,l.filter(([,v])=>v==='c').length,l.length)}).join('');
+  $('months').innerHTML=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1,12),p=key(d).slice(0,7),l=entries.filter(([k])=>k.startsWith(p));return barRow(d.toLocaleDateString('bn-BD',{month:'short'}),l.filter(([,v])=>v==='c').length,l.length)}).join('');
+  $('week').innerHTML=['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি'].map((n,i)=>{const l=entries.filter(([k])=>parse(k).getDay()===i);return barRow(n,l.filter(([,v])=>v==='c').length,l.length)}).join('');
   renderNotes();
-  $('badges').innerHTML=[3,7,14,30,90,365].map(n=>`<div class="${best>=n?'on':''}"><b>${best>=n?'🏆':'🔒'}</b>${n} days</div>`).join('');
+  $('badges').innerHTML=[3,7,14,30,90,365].map(n=>`<div class="${best>=n?'on':''}"><b>${BN(n)}</b>${best>=n?'পেয়েছেন':'বাকি'}</div>`).join('');
 }
 
 // ---------- notes ----------
@@ -298,12 +318,14 @@ function analyse(){
 }
 function renderNotes(){
   const a=analyse();
-  let h=a.risk.length?`<div class="ins warn"><b>⚠️ আজ একটু সাবধান:</b> ${a.risk.join(', ')}। আগে থেকেই ঠিক করে রাখুন কী করবেন।</div>`:'';
-  h+=a.cards.map(c=>`<div class="ins ${c.warn?'warn':''}">${c.text}</div>`).join('');
+  const row=(text,warn)=>{const i=text.indexOf(' ');return`<div class="ins ${warn?'warn':''}"><span>${text.slice(0,i)}</span><div>${text.slice(i+1)}</div></div>`};
+  const risk=a.risk.length?row(`⚠️ <b>আজ একটু সাবধান:</b> ${a.risk.join(', ')}। আগে থেকেই ঠিক করে রাখুন কী করবেন।`,1):'';
+  $('riskHome').innerHTML=risk;
+  let h=risk+a.cards.map(c=>row(c.text,c.warn)).join('');
   if(a.falls<5)h+=`<p class="mute" style="margin-top:10px">Cycle ধরতে অন্তত ৫টি fall-এর দিন দরকার (এখন ${BN(a.falls)})। সময় ও trigger-এর জন্য নোট লিখুন। পুরনো দিন ক্যালেন্ডারে বসালেও কাজ হবে।</p>`;
   else h+='<p class="mute" style="margin-top:10px">এগুলো আপনার লেখা তথ্যের হিসাব, ভবিষ্যদ্বাণী নয়। যত বেশি লিখবেন, তত নির্ভরযোগ্য।</p>';
   $('insights').innerHTML=h;
-  $('list').innerHTML=[...log].sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time)).slice(0,30).map(e=>`<div class="item"><button data-del="${esc(e.id)}">মুছুন</button><b>${e.type==='fall'?'✕ Fall':'🛡️ Urge'}</b> <small>${e.date} ${e.time}</small>\n<small>${esc([...e.place,...e.feel,...e.trig,...e.act].join(' · '))}</small>${e.note?'\n'+esc(e.note):''}${e.plan?'\n➡️ '+esc(e.plan):''}</div>`).join('');
+  $('list').innerHTML=[...log].sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time)).slice(0,30).map(e=>`<div class="item"><button data-del="${esc(e.id)}">মুছুন</button><b>${e.type==='fall'?'✕ Fall':'🛡️ Urge'}</b> <small>${e.date} ${e.time}</small>\n<small>${esc([...e.place,...e.feel,...e.trig,...e.act].join(' · '))}</small>${e.note?'\n'+esc(e.note):''}${e.plan?'\n➡️ '+esc(e.plan):''}</div>`).join('')||'<p class="empty">এখনো কোনো নোট নেই। কী হলো আর কেমন লাগল লিখলে প্যাটার্ন ধরা সহজ হবে।</p>';
 }
 $('list').onclick=e=>{const id=e.target.dataset.del;if(id&&confirm('এই নোট মুছবেন?')){log=log.filter(x=>x.id!==id);write(LKEY,log);render()}};
 $('addFall').onclick=()=>openForm('fall');$('addUrge').onclick=()=>openForm('urge');
@@ -324,8 +346,8 @@ $('pSave').onclick=()=>{cfg.acts=$('pActs').value.split('\n').map(x=>x.trim()).f
 
 // ---------- PIN (a screen lock, not encryption) ----------
 const hash=async v=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('streakreport:'+v)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-function lock(){if(!cfg.pin)return;$('lock').hidden=false;document.querySelectorAll('main,.sheet:not(#lock)').forEach(x=>x.style.visibility='hidden');$('pinIn').value=''}
-function open_(){$('lock').hidden=true;document.querySelectorAll('main,.sheet').forEach(x=>x.style.visibility='')}
+function lock(){if(!cfg.pin)return;$('lock').hidden=false;document.querySelectorAll('main,.bottom,.sheet:not(#lock)').forEach(x=>x.style.visibility='hidden');$('pinIn').value=''}
+function open_(){$('lock').hidden=true;document.querySelectorAll('main,.bottom,.sheet').forEach(x=>x.style.visibility='')}
 $('unlock').onclick=async()=>{if(await hash($('pinIn').value)===cfg.pin)open_();else{alert('PIN মেলেনি');$('pinIn').value=''}};
 $('pinIn').onkeydown=e=>{if(e.key==='Enter')$('unlock').click()};
 $('forgot').onclick=()=>{if(confirm('PIN ছাড়া খুলতে হলে সব ডেটা মুছে যাবে। মুছবেন?')){[KEY,LKEY,SKEY].forEach(k=>localStorage.removeItem(k));location.reload()}};
@@ -339,6 +361,11 @@ $('pinBtn').onclick=async()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
 
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.hidden=x.dataset.tab!==b.dataset.go);
+  document.querySelectorAll('[data-go]').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+  scrollTo(0,0);$('heat').scrollLeft=999;
+});
 $('ok').onclick=()=>{tick();const t=key(now);set(t,data[t]==='c'?'':'c')};
 $('no').onclick=()=>{tick();const t=key(now),was=data[t]==='x';set(t,was?'':'x');if(!was)openForm('fall')};
 $('cal').onclick=e=>{const k=e.target.dataset.k;if(k)set(k,!data[k]?'c':data[k]==='c'?'x':'')};
