@@ -496,5 +496,56 @@
     return recs.length?recs:[{factor:null,action:'Keep recording both clean and fall days. No individual recommendation is supported by enough comparable data yet.',evidence:null}];
   }
 
-  root.StreakAnalysis=Object.freeze({analyze,analyzeHighRisk,forecast,fit,featuresFor,buildObservations,walkForward,syncPredictions,predictionAccuracy,recommendations});
+
+  function analyzeRecoveryLab(input){
+    const today=dateKey(input.today)||dateKey(new Date());
+    const checkins=input.checkins||{};
+    const hr=Array.isArray(input.highrisk)?input.highrisk:[];
+    const rests=Array.isArray(input.rests)?input.rests:[];
+    const returns=Array.isArray(input.returns)?input.returns:[];
+
+    const ciList=Object.entries(checkins).filter(([d])=>dateKey(d)===d&&d<=today).sort((a,b)=>a[0].localeCompare(b[0])).map(([d,v])=>({date:d,...v}));
+    const last7=ciList.slice(-7);
+    const meanOf=(arr,k)=>{const vals=arr.map(x=>x[k]).filter(n=>typeof n==='number'&&Number.isFinite(n));return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null};
+
+    const avgEnergy=meanOf(ciList,'energy');
+    const avgClarity=meanOf(ciList,'clarity');
+    const avgInterest=meanOf(ciList,'interest');
+    const avgEnergy7=meanOf(last7,'energy');
+    const avgClarity7=meanOf(last7,'clarity');
+    const avgInterest7=meanOf(last7,'interest');
+
+    const lowEnergyDays7=last7.filter(x=>typeof x.energy==='number'&&x.energy<=2).length;
+    const unrefreshingSleep7=last7.filter(x=>x.sleepQuality==='Tired even after sleep').length;
+
+    const returnMins=returns.map(r=>r&&typeof r.minutes==='number'&&Number.isFinite(r.minutes)?r.minutes:null).filter(n=>n!==null);
+    const avgReturnMin=returnMins.length?returnMins.reduce((a,b)=>a+b,0)/returnMins.length:null;
+
+    const restTotal=rests.length;
+    const restEasy=rests.filter(r=>r&&r.result==='Easily').length;
+    const restHard=rests.filter(r=>r&&r.result==='With some effort').length;
+    const restFailed=rests.filter(r=>r&&r.result==='Could not return').length;
+
+    const stateCounts={},contextCounts={};
+    hr.forEach(e=>{
+      if(e&&e.state)stateCounts[e.state]=(stateCounts[e.state]||0)+1;
+      if(e&&e.context)contextCounts[e.context]=(contextCounts[e.context]||0)+1;
+    });
+    const topState=Object.entries(stateCounts).sort((a,b)=>b[1]-a[1])[0]||null;
+    const topContext=Object.entries(contextCounts).sort((a,b)=>b[1]-a[1])[0]||null;
+
+    return{
+      checkinDays:ciList.length,
+      preliminary:ciList.length<7,
+      avgEnergy,avgClarity,avgInterest,
+      avgEnergy7,avgClarity7,avgInterest7,
+      lowEnergyDays7,unrefreshingSleep7,
+      returnCount:returnMins.length,avgReturnMin,
+      restTotal,restEasy,restHard,restFailed,
+      topState:topState?{label:topState[0],count:topState[1]}:null,
+      topContext:topContext?{label:topContext[0],count:topContext[1]}:null
+    };
+  }
+
+  root.StreakAnalysis=Object.freeze({analyze,analyzeHighRisk,analyzeRecoveryLab,forecast,fit,featuresFor,buildObservations,walkForward,syncPredictions,predictionAccuracy,recommendations});
 })(globalThis);

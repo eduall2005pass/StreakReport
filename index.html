@@ -107,6 +107,52 @@ label{display:block;margin-top:14px;font-size:13px;font-weight:500;color:var(--m
     <div id="dailyEpisodeBar" style="margin-top:10px"></div>
   </section>
   <div id="recoveryWrap"></div>
+  <section class="card" id="recoveryLabTools">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0" id="rlToolsTitle">Small Return &amp; Rest</h2>
+      <small class="mute" id="rlReturnAvg"></small>
+    </div>
+    <p class="mute" style="margin-top:4px" id="rlToolsSub">Take one tiny transition step or log how rest helped you return.</p>
+    <details id="rlReturnDet" style="margin-top:8px">
+      <summary id="rlReturnSum">Small Return Plan (transition step)</summary>
+      <label id="rlMicroLbl">Which small step will you take?</label>
+      <select id="rlMicroTask">
+        <option value="Sit up from bed">Sit up from bed</option>
+        <option value="Drink a glass of water">Drink a glass of water</option>
+        <option value="Open curtains or window">Open curtains or window</option>
+        <option value="Wash face">Wash face</option>
+        <option value="Walk for 2 min">Walk for 2 min</option>
+        <option value="Message someone trusted">Message someone trusted</option>
+        <option value="Write a tiny task">Write a tiny task</option>
+      </select>
+      <label id="rlTargetLbl">Target time (minutes)</label>
+      <select id="rlReturnTime">
+        <option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option>
+      </select>
+      <div class="row"><button type="button" class="primary" id="rlStartReturn">Start small step</button><button type="button" id="rlCompleteReturn" disabled>Done</button></div>
+      <small id="rlReturnStatus" class="mute" style="display:block;margin-top:6px"></small>
+    </details>
+    <details id="rlRestDet">
+      <summary id="rlRestSum">Rest-to-Return log</summary>
+      <label id="rlRestReasonLbl">Reason for rest</label>
+      <select id="rlRestReason">
+        <option value="Body tired">Body tired</option>
+        <option value="Low focus">Low focus</option>
+        <option value="Need sleep">Need sleep</option>
+        <option value="Stress or overthinking">Stress or overthinking</option>
+        <option value="Not sure">Not sure</option>
+      </select>
+      <label id="rlRestResultLbl">Could you return to work after rest?</label>
+      <select id="rlRestReturn">
+        <option value="Easily">Easily</option>
+        <option value="With some effort">With some effort</option>
+        <option value="Could not return">Could not return</option>
+        <option value="Have not tried yet">Have not tried yet</option>
+      </select>
+      <div class="row"><button type="button" class="primary" id="rlLogRest">Log rest</button></div>
+      <small id="rlRestMsg" class="mute" style="display:block;margin-top:6px"></small>
+    </details>
+  </section>
   <div id="riskHome"></div>
   <section class="card">
     <h2>Daily check-in <small>about 30 seconds</small></h2>
@@ -122,6 +168,11 @@ label{display:block;margin-top:14px;font-size:13px;font-weight:500;color:var(--m
       <label>Hardest time tomorrow?<select id="ciTime"><option value="unknown">Not sure</option><option value="0">12 AM – 6 AM</option><option value="1">6 AM – 12 PM</option><option value="2">12 PM – 6 PM</option><option value="3">6 PM – 12 AM</option></select></label>
       <label>Walked or exercised?<select id="ciExercise"><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option></select></label>
       <label>Did a useful activity?<select id="ciProductive"><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <label>Energy (1–5)<select id="ciEnergy"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label>Mental clarity (1–5)<select id="ciClarity"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label>Interest in tasks (1–5)<select id="ciInterest"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <label>Sleep quality<select id="ciSleepQuality"><option value="">Choose</option><option value="Refreshed">Refreshed</option><option value="Okay">Okay</option><option value="Tired even after sleep">Tired even after sleep</option><option value="Irregular sleep">Irregular sleep</option></select></label>
+      <label>Inactive time in bed<select id="ciBedTime"><option value="">Choose</option><option value="<1h">&lt; 1 hour</option><option value="1-3h">1–3 hours</option><option value="3-5h">3–5 hours</option><option value=">5h">&gt; 5 hours</option></select></label>
     </div>
     <div class="row"><button id="saveCheckin" class="primary">Save check-in</button><button id="reminder">Add calendar reminder</button></div>
     <small id="checkinStatus"></small>
@@ -137,6 +188,7 @@ label{display:block;margin-top:14px;font-size:13px;font-weight:500;color:var(--m
 
 <div class="tab" data-tab="insights" hidden>
   <section class="card" id="hrAnalysisCard"></section>
+  <section class="card" id="recoveryLabCard"></section>
   <div id="riskIns"></div>
   <section class="card"><h2>Patterns & recommendations</h2><div id="smartRecommendations"></div><div id="smartPatterns" style="margin-top:12px"></div></section>
   <section class="card"><h2>Urges, coping & recovery</h2><div id="urgeAnalysis"></div></section>
@@ -191,6 +243,27 @@ label{display:block;margin-top:14px;font-size:13px;font-weight:500;color:var(--m
     <div class="row" style="margin-top:8px">
       <button type="button" id="hrBedYes">Yes, in bed</button>
       <button type="button" id="hrBedNo">No, out of bed</button>
+    </div>
+    <label id="hrStateLbl">What is happening right now?</label>
+    <select id="hrStateSel">
+      <option value="Nothing feels worth starting">Nothing feels worth starting</option>
+      <option value="Know what to do, cannot start">Know what to do, cannot start</option>
+      <option value="Hard to shift focus">Hard to shift focus</option>
+      <option value="Short-term reward feels stronger">Short-term reward feels stronger</option>
+      <option value="Just need rest">Just need rest</option>
+      <option value="Multiple at once">Multiple at once</option>
+    </select>
+    <label id="hrContextLbl">Context</label>
+    <select id="hrContextSel">
+      <option value="In bed">In bed</option>
+      <option value="Using phone">Using phone</option>
+      <option value="After waking up">After waking up</option>
+      <option value="Alone">Alone</option>
+      <option value="Other / unsure">Other / unsure</option>
+    </select>
+    <label id="hrUrgeLbl">Urge / pressure intensity (1–5)</label>
+    <div class="energyrow" id="hrUrgeBtns">
+      <button type="button" data-u="1">1</button><button type="button" data-u="2">2</button><button type="button" data-u="3">3</button><button type="button" data-u="4">4</button><button type="button" data-u="5">5</button>
     </div>
     <label id="hrActLbl">What will you do for the next 10 minutes?</label>
     <div class="chips" id="hrActChips"></div>
@@ -289,7 +362,16 @@ const BNT={
 'After a fall, make the next day easier: reduce access to triggers and add support.':'fall-এর পরের দিনটা সহজ করুন: trigger থেকে দূরত্ব ও সহায়তা বাড়ান।',
 'Use this historical timing as a reminder to prepare, not as a prediction.':'এই পুরনো সময়কে প্রস্তুতির স্মারক ভাবুন, ভবিষ্যদ্বাণী নয়।',
 'Plan support and a brief activity before this historically harder time window.':'এই কঠিন সময়ের আগে সহায়তা ও ছোট কোনো কাজের পরিকল্পনা করুন।',
-'Add support and plan a manageable activity for this historically harder weekday.':'এই কঠিন বারের জন্য সহায়তা ও সহজ কোনো কাজের পরিকল্পনা করুন।'
+'Add support and plan a manageable activity for this historically harder weekday.':'এই কঠিন বারের জন্য সহায়তা ও সহজ কোনো কাজের পরিকল্পনা করুন।',
+'Energy (1–5)':'শক্তি (১–৫)','Mental clarity (1–5)':'মনোযোগ/স্পষ্টতা (১–৫)','Interest in tasks (1–5)':'সাধারণ কাজে আগ্রহ (১–৫)','Sleep quality':'ঘুমের মান','Inactive time in bed':'বিছানায় নিষ্ক্রিয় সময়',
+'Refreshed':'সতেজ','Okay':'মোটামুটি','Tired even after sleep':'ঘুমিয়েও ক্লান্ত','Irregular sleep':'অনিয়মিত ঘুম',
+'< 1 hour':'১ ঘণ্টার কম','1–3 hours':'১–৩ ঘণ্টা','3–5 hours':'৩–৫ ঘণ্টা','> 5 hours':'৫ ঘণ্টার বেশি',
+'Sit up from bed':'বিছানা থেকে উঠে বসা','Drink a glass of water':'এক গ্লাস পানি খাওয়া','Open curtains or window':'পর্দা/জানালা খোলা','Wash face':'মুখ ধোয়া','Walk for 2 min':'২ মিনিট হাঁটা','Message someone trusted':'বিশ্বাসযোগ্য কাউকে জানানো','Write a tiny task':'নিজের ছোট কাজ লেখা',
+'2 min':'২ মিনিট','5 min':'৫ মিনিট','10 min':'১০ মিনিট','15 min':'১৫ মিনিট',
+'Body tired':'শরীর ক্লান্ত','Low focus':'মনোযোগ কম','Need sleep':'ঘুমের প্রয়োজন','Stress or overthinking':'চাপ / অতিরিক্ত ভাবনা','Not sure':'নিশ্চিত নই',
+'Easily':'সহজে','With some effort':'কিছুটা কষ্টে','Could not return':'ফিরতে পারিনি','Have not tried yet':'এখনো চেষ্টা করিনি',
+'Nothing feels worth starting':'কিছু শুরু করতে ইচ্ছা করছে না','Know what to do, cannot start':'কী করব জানি, শুরু করতে পারছি না','Hard to shift focus':'চিন্তা থেকে মন সরানো কঠিন','Short-term reward feels stronger':'সাময়িক reward বেশি আকর্ষণীয় লাগছে','Just need rest':'শুধু বিশ্রাম দরকার মনে হচ্ছে','Multiple at once':'একাধিক একসঙ্গে',
+'In bed':'বিছানায়','Using phone':'ফোন ব্যবহার করছি','After waking up':'ঘুম থেকে ওঠার পর','Alone':'একাই আছি','Other / unsure':'অন্য / নিশ্চিত নই'
 };
 const tv=v=>lang==='bn'&&Object.hasOwn(BNT,v)?BNT[v]:v;
 const LOC=()=>T('en-GB','bn-BD-u-nu-latn');
@@ -314,6 +396,21 @@ function applyLang(){
   $('hrHandledBtn').textContent=T('Handled it','সামলেছি');
   $('hrHappenedBtn').textContent=T('It happened','হয়ে গেছে');
   $('hrAbortBtn').textContent=T('Close without saving','সেভ না করে বন্ধ');
+  $('rlToolsTitle').textContent=T('Small Return & Rest','ছোট ফেরা ও বিশ্রাম');
+  $('rlToolsSub').textContent=T('Take one tiny transition step or log how rest helped you return.','ছোট একটি পদক্ষেপ নিন অথবা বিশ্রামের পর কাজে ফেরা ট্র্যাক করুন।');
+  $('rlReturnSum').textContent=T('Small Return Plan (transition step)','ছোট Return Plan (কাজে ফেরার ধাপ)');
+  $('rlMicroLbl').textContent=T('Which small step will you take?','আমি কোন ছোট কাজটি করব?');
+  $('rlTargetLbl').textContent=T('Target time (minutes)','কাজে ফেরার সময় (মিনিট)');
+  $('rlStartReturn').textContent=T('Start small step','ছোট পদক্ষেপ শুরু');
+  $('rlCompleteReturn').textContent=T('Done','করে ফেলেছি');
+  $('rlRestSum').textContent=T('Rest-to-Return log','বিশ্রাম ও কাজে ফেরা (Rest & Return)');
+  $('rlRestReasonLbl').textContent=T('Reason for rest','বিশ্রামের কারণ');
+  $('rlRestResultLbl').textContent=T('Could you return to work after rest?','বিশ্রামের পর কাজে ফিরতে পারলাম?');
+  $('rlLogRest').textContent=T('Log rest','Rest log করুন');
+  $('hrStateLbl').textContent=T('What is happening right now?','এই মুহূর্তে কী বেশি হচ্ছে?');
+  $('hrContextLbl').textContent=T('Context','পরিস্থিতি');
+  $('hrUrgeLbl').textContent=T('Urge / pressure intensity (1–5)','চাপ/আকাঙ্ক্ষার তীব্রতা (১–৫)');
+  [...$('rlMicroTask').options,...$('rlReturnTime').options,...$('rlRestReason').options,...$('rlRestReturn').options,...$('hrStateSel').options,...$('hrContextSel').options].forEach(o=>{if(!o.dataset.en)o.dataset.en=o.textContent;o.textContent=tv(o.dataset.en)});
 }
 
 function tick(){const d=new Date();now=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12)}
@@ -343,7 +440,7 @@ const days_=n=>n+T(n===1?' day':' days',' দিন');
 // ---------- storage ----------
 const LKEY='streakreport.log.v1', SKEY='streakreport.settings.v1';
 const CKEY='streakreport.checkins.v1', PKEY='streakreport.predictions.v1';
-const HRKEY='streakreport.highrisk.v1', RKEY='streakreport.recovery.v1';
+const HRKEY='streakreport.highrisk.v1', RKEY='streakreport.recovery.v1', RESTKEY='streakreport.rests.v1', RETKEY='streakreport.returns.v1';
 const PLACES=['Room','Bed','Bathroom','Study desk','Outside'];
 const FEEL=['Stressed','Lonely','Bored','Tired','Angry','Low','Could not sleep','Fine'];
 const TRIG=['Phone at night','Social media','Idle time','Study pressure','Argument','Staying up late','Something else'];
@@ -352,9 +449,9 @@ const HR_ACTS=['Leave the room','Put the phone away','Wash face / Wudu','Go outs
 const OLD={'ঘর':'Room','বিছানা':'Bed','বাথরুম':'Bathroom','পড়ার টেবিল':'Study desk','বাইরে':'Outside','stress':'Stressed','একা':'Lonely','বিরক্ত':'Bored','ক্লান্ত':'Tired','রাগ':'Angry','মন খারাপ':'Low','ঘুম আসছিল না':'Could not sleep','ভালোই ছিলাম':'Fine','রাতে ফোন':'Phone at night','সোশ্যাল মিডিয়া':'Social media','অলস সময়':'Idle time','পড়ার চাপ':'Study pressure','ঝগড়া':'Argument','দেরিতে ঘুম':'Staying up late','অন্য কিছু':'Something else','ঘর থেকে বের হওয়া':'Leave the room','ফোন দূরে রাখা':'Put the phone away','ওযু করা':'Make wudu','হাঁটা বা ব্যায়াম':'Walk or exercise','কাউকে ফোন করা':'Call someone'};
 const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,20).map(x=>OLD[x]||x):[];
 const cleanLog=l=>(Array.isArray(l)?l:[]).filter(e=>e&&(e.type==='fall'||e.type==='urge')&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).map(e=>({id:str(e.id)||newId(),type:e.type,date:e.date,time:/^\d{2}:\d{2}$/.test(e.time)?e.time:'',place:arr(e.place),feel:arr(e.feel),trig:arr(e.trig),act:arr(e.act),intensity:[1,2,3,4,5].includes(+e.intensity)?+e.intensity:null,duration:Number.isInteger(+e.duration)&&+e.duration>=0&&+e.duration<=1440&&e.duration!==''?+e.duration:null,note:str(e.note),plan:str(e.plan)}));
-const cleanCheckins=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&Number.isFinite(+v.sleep)&&+v.sleep>=0&&+v.sleep<=24&&[1,2,3,4,5].includes(+v.stress)&&[1,2,3,4,5].includes(+v.mood)&&typeof v.alone==='boolean'&&typeof v.phone==='boolean'&&typeof v.exam==='boolean').map(([k,v])=>[k,{sleep:+v.sleep,stress:+v.stress,mood:+v.mood,alone:v.alone,phone:v.phone,exam:v.exam,riskTime:['unknown','0','1','2','3'].includes(String(v.riskTime))?String(v.riskTime):'unknown',lonely:typeof v.lonely==='boolean'?v.lonely:null,bored:typeof v.bored==='boolean'?v.bored:null,exercise:typeof v.exercise==='boolean'?v.exercise:null,productive:typeof v.productive==='boolean'?v.productive:null}]));
+const cleanCheckins=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&Number.isFinite(+v.sleep)&&+v.sleep>=0&&+v.sleep<=24&&[1,2,3,4,5].includes(+v.stress)&&[1,2,3,4,5].includes(+v.mood)&&typeof v.alone==='boolean'&&typeof v.phone==='boolean'&&typeof v.exam==='boolean').map(([k,v])=>[k,{sleep:+v.sleep,stress:+v.stress,mood:+v.mood,alone:v.alone,phone:v.phone,exam:v.exam,riskTime:['unknown','0','1','2','3'].includes(String(v.riskTime))?String(v.riskTime):'unknown',lonely:typeof v.lonely==='boolean'?v.lonely:null,bored:typeof v.bored==='boolean'?v.bored:null,exercise:typeof v.exercise==='boolean'?v.exercise:null,productive:typeof v.productive==='boolean'?v.productive:null,energy:[1,2,3,4,5].includes(+v.energy)?+v.energy:null,clarity:[1,2,3,4,5].includes(+v.clarity)?+v.clarity:null,interest:[1,2,3,4,5].includes(+v.interest)?+v.interest:null,sleepQuality:str(v.sleepQuality),bedTime:str(v.bedTime)}]));
 const cleanPredictions=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&v.targetDate===k&&Number.isFinite(v.probability)&&v.probability>=0&&v.probability<=1&&Number.isFinite(v.baseline)&&v.baseline>=0&&v.baseline<=1&&['low','moderate','high'].includes(v.level)).map(([k,v])=>[k,{targetDate:k,probability:v.probability,baseline:v.baseline,level:v.level,createdAt:str(v.createdAt),actual:v.actual==='c'||v.actual==='x'?v.actual:null}]));
-const cleanHighrisk=l=>(Array.isArray(l)?l:[]).filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&['handled','happened'].includes(e.outcome)).map(e=>({id:str(e.id)||newId(),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time)?e.time:'',hour:Number.isInteger(e.hour)&&e.hour>=0&&e.hour<=23?e.hour:(/^\d{2}:\d{2}$/.test(e.time)?+e.time.slice(0,2):null),energy:[1,2,3,4,5].includes(+e.energy)?+e.energy:3,inBed:typeof e.inBed==='boolean'?e.inBed:null,action:str(e.action),outcome:e.outcome}));
+const cleanHighrisk=l=>(Array.isArray(l)?l:[]).filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&['handled','happened'].includes(e.outcome)).map(e=>({id:str(e.id)||newId(),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time)?e.time:'',hour:Number.isInteger(e.hour)&&e.hour>=0&&e.hour<=23?e.hour:(/^\d{2}:\d{2}$/.test(e.time)?+e.time.slice(0,2):null),energy:[1,2,3,4,5].includes(+e.energy)?+e.energy:3,inBed:typeof e.inBed==='boolean'?e.inBed:null,action:str(e.action),state:str(e.state),context:str(e.context),urge:[1,2,3,4,5].includes(+e.urge)?+e.urge:null,outcome:e.outcome}));
 const cleanRecovery=r=>{
   const x=r&&typeof r==='object'?r:{};
   const dailyLogs=Object.fromEntries(Object.entries(x.dailyLogs&&typeof x.dailyLogs==='object'?x.dailyLogs:{}).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&typeof v==='object').map(([k,v])=>[k,{energy:[1,2,3,4,5].includes(+v.energy)?+v.energy:null,tasks:Array.isArray(v.tasks)?[0,1,2].map(i=>Boolean(v.tasks[i])):[false,false,false]}]));
@@ -366,6 +463,11 @@ let checkins=cleanCheckins(read(CKEY,{}));
 let predictions=cleanPredictions(read(PKEY,{}));
 let highrisk=cleanHighrisk(read(HRKEY,[]));
 let recovery=cleanRecovery(read(RKEY,{}));
+const cleanRests=l=>(Array.isArray(l)?l:[]).filter(e=>e&&typeof e==='object').map(e=>({at:str(e.at),reason:str(e.reason),result:str(e.result)}));
+const cleanReturns=l=>(Array.isArray(l)?l:[]).filter(e=>e&&typeof e==='object').map(e=>({at:str(e.at),task:str(e.task),minutes:Number.isFinite(+e.minutes)?+e.minutes:0,target:Number.isFinite(+e.target)?+e.target:5}));
+let rests=cleanRests(read(RESTKEY,[]));
+let returns=cleanReturns(read(RETKEY,[]));
+let activeReturn=null;
 const acts=()=>arr(cfg.acts).length?cfg.acts:ACTS;
 const planRules=()=>Array.isArray(cfg.plans)?cfg.plans.filter(p=>p&&['alone','lonely','bored','phone','stress','sleep','mood','exam'].includes(p.when)&&typeof p.then==='string').slice(0,20):[];
 
@@ -468,11 +570,12 @@ $('recoveryWrap').onclick=e=>{
 };
 
 // ---------- High-Risk "Not feeling well" Sheet & 10-min Timer ----------
-let hrState={energy:2,inBed:true,action:'Leave the room',time:'',hour:0,timer:null};
+let hrState={energy:2,urge:3,inBed:true,action:'Leave the room',time:'',hour:0,timer:null};
 function stopHrTimer(){if(hrState.timer){clearInterval(hrState.timer);hrState.timer=null}}
 function openHrSheet(){
   const d=new Date();
-  hrState={energy:2,inBed:true,action:HR_ACTS[0],time:pad(d.getHours())+':'+pad(d.getMinutes()),hour:d.getHours(),timer:null};
+  hrState={energy:2,urge:3,inBed:true,action:HR_ACTS[0],time:pad(d.getHours())+':'+pad(d.getMinutes()),hour:d.getHours(),timer:null};
+  [...$('hrUrgeBtns').children].forEach(b=>b.classList.toggle('on',+b.dataset.u===hrState.urge));
   $('hrTimeLabel').textContent=T('Time auto-saved: ','সময় নিজে থেকে সেভ: ')+hrState.time;
   [...$('hrEnergyBtns').children].forEach(b=>b.classList.toggle('on',+b.dataset.e===hrState.energy));
   $('hrBedYes').classList.add('on');$('hrBedNo').classList.remove('on');
@@ -481,6 +584,30 @@ function openHrSheet(){
   $('hrSheet').hidden=false;$('hrSheet').scrollTop=0;
 }
 $('notWellBtn').onclick=openHrSheet;
+$('hrUrgeBtns').onclick=e=>{
+  const b=e.target.closest('[data-u]');if(!b)return;
+  hrState.urge=+b.dataset.u;
+  [...$('hrUrgeBtns').children].forEach(x=>x.classList.toggle('on',+x.dataset.u===hrState.urge));
+};
+$('rlStartReturn').onclick=()=>{
+  activeReturn={started:Date.now(),task:$('rlMicroTask').value,target:+$('rlReturnTime').value};
+  $('rlCompleteReturn').disabled=false;
+  $('rlReturnStatus').textContent=T('Started: ','শুরু হয়েছে: ')+tv(activeReturn.task)+' — '+T('go at your own pace.','নিজের গতিতে করুন।');
+};
+$('rlCompleteReturn').onclick=()=>{
+  if(!activeReturn)return;
+  const mins=Math.max(0,Math.round((Date.now()-activeReturn.started)/60000));
+  returns.push({at:new Date().toISOString(),task:activeReturn.task,minutes:mins,target:activeReturn.target});
+  write(RETKEY,returns);activeReturn=null;$('rlCompleteReturn').disabled=true;
+  $('rlReturnStatus').textContent=T(`Done (${mins} min). Even a small step is progress.`,`সম্পন্ন (${mins} মিনিট)। ছোট পদক্ষেপটিও অগ্রগতি।`);
+  invalidate();render();
+};
+$('rlLogRest').onclick=()=>{
+  rests.push({at:new Date().toISOString(),reason:$('rlRestReason').value,result:$('rlRestReturn').value});
+  write(RESTKEY,rests);
+  $('rlRestMsg').textContent=T('Rest logged.','বিশ্রামের তথ্য সেভ হয়েছে।');
+  invalidate();render();
+};
 $('hrEnergyBtns').onclick=e=>{
   const b=e.target.closest('[data-e]');if(!b)return;
   hrState.energy=+b.dataset.e;
@@ -510,7 +637,7 @@ function finishHr(outcome){
   stopHrTimer();
   tick();
   const t=key(now);
-  highrisk.push({id:newId(),date:t,time:hrState.time,hour:hrState.hour,energy:hrState.energy,inBed:hrState.inBed,action:hrState.action,outcome});
+  highrisk.push({id:newId(),date:t,time:hrState.time,hour:hrState.hour,energy:hrState.energy,inBed:hrState.inBed,action:hrState.action,state:$('hrStateSel').value,context:$('hrContextSel').value,urge:hrState.urge,outcome});
   write(HRKEY,highrisk);
   if(outcome==='happened'){
     data[t]='x';
@@ -527,7 +654,7 @@ $('hrHappenedBtn').onclick=()=>finishHr('happened');
 // ---------- Analysis & Warnings ----------
 function getAnalysis(){
   if(!cachedSmart){
-    cachedSmart=StreakAnalysis.analyze({days:data,checkins,log,highrisk,today:key(now)});
+    cachedSmart=StreakAnalysis.analyze({days:data,checkins,log,highrisk,today:key(now)});cachedSmart.recoveryLab=StreakAnalysis.analyzeRecoveryLab({checkins,highrisk,rests,returns,today:key(now)});
   }
   return cachedSmart;
 }
@@ -596,7 +723,7 @@ function renderCheckin(){
   $('ciBored').value=typeof ci?.bored==='boolean'?ci.bored?'yes':'no':'';
   $('ciExercise').value=typeof ci?.exercise==='boolean'?ci.exercise?'yes':'no':'';
   $('ciProductive').value=typeof ci?.productive==='boolean'?ci.productive?'yes':'no':'';
-  $('ciTime').value=ci?.riskTime??'unknown';
+  $('ciTime').value=ci?.riskTime??'unknown';$('ciEnergy').value=ci?.energy??'';$('ciClarity').value=ci?.clarity??'';$('ciInterest').value=ci?.interest??'';$('ciSleepQuality').value=ci?.sleepQuality??'';$('ciBedTime').value=ci?.bedTime??'';
   $('checkinStatus').textContent=ci?T('Today’s check-in is saved.','আজকের চেক-ইন সেভ হয়েছে।'):T('Check in even on clean days so the comparison is meaningful.','তুলনাটি কাজে লাগাতে ক্লিন দিনেও চেক-ইন করুন।');
 }
 
@@ -689,6 +816,28 @@ function compareRow(item){
 
 function renderInsightsTab(smart,forecast){
   renderHighRiskAnalysis(smart);
+  const lab=smart.recoveryLab;
+  const f1=v=>v===null?'–':v.toFixed(1)+'/5';
+  const rAvg=lab.avgReturnMin===null?'–':Math.round(lab.avgReturnMin)+'m';
+  $('rlReturnAvg').textContent=lab.returnCount?T('Avg return: ','ফেরার গড়: ')+rAvg:'';
+  const labNotices=[];
+  if(lab.preliminary)labNotices.push(T('At least 7 check-ins needed before drawing energy/interest trends.','৭ দিনের check-in হলে energy ও আগ্রহের প্রাথমিক ধারা দেখানো হবে।'));
+  else{
+    if(lab.lowEnergyDays7>=4)labNotices.push(T('Energy was 2/5 or lower on 4+ of the last 7 check-ins. Consider discussing persistent fatigue with a doctor.','শেষ ৭টি check-in-এর ৪+ দিনে শক্তি ২/৫ বা কম ছিল। দীর্ঘস্থায়ী ক্লান্তির জন্য চিকিৎসকের সাথে কথা বলুন।'));
+    if(lab.unrefreshingSleep7>=3)labNotices.push(T('Tired even after sleep was logged 3+ times recently. Evaluating sleep quality may help.','একাধিক দিনে ঘুমিয়েও ক্লান্ত লাগা নথিভুক্ত হয়েছে। ঘুমের মান দেখা উপকারী হতে পারে।'));
+  }
+  $('recoveryLabCard').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 style="margin:0">${T('Recovery Analytics','রিকভারি বিশ্লেষণ')}</h2>
+      ${lab.preliminary?`<span class="pill">${T('Preliminary','প্রাথমিক')}</span>`:`<span class="pill ok">${T('7d+','৭+ দিন')}</span>`}
+    </div>
+    <div class="tiles">
+      <div><small>${T('Avg Energy','গড় শক্তি')}</small><b>${f1(lab.avgEnergy)}</b><small>${T('Clarity','স্পষ্টতা')}: ${f1(lab.avgClarity)}</small></div>
+      <div><small>${T('Interest','আগ্রহ')}</small><b>${f1(lab.avgInterest)}</b><small>${T('Return avg','ফেরার গড়')}: ${rAvg}</small></div>
+      <div><small>${T('Rest→Return','বিশ্রাম→ফেরা')}</small><b>${lab.restTotal?pct(lab.restEasy,lab.restTotal)+'%':'–'}</b><small>${lab.restEasy}/${lab.restTotal} ${T('easy','সহজে')}</small></div>
+    </div>
+    ${lab.topState?`<div class="kv" style="margin-top:10px"><span>${T('Most frequent low-activation state','সবচেয়ে বেশি হওয়া অবস্থা')}</span><b>${esc(tv(lab.topState.label))}</b><small>${lab.topState.count} ${T('times','বার')}${lab.topContext?` • ${T('Context','পরিস্থিতি')}: ${esc(tv(lab.topContext.label))} (${lab.topContext.count})`:''}</small></div>`:''}
+    ${labNotices.map(n=>`<p class="mute" style="margin-top:8px">${esc(n)}</p>`).join('')}`;
   renderForecastCard(smart,forecast,$('riskIns'));
   const items=StreakAnalysis.recommendations(smart,forecast);
   $('smartRecommendations').innerHTML=items.map(x=>{
@@ -843,7 +992,7 @@ $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1,12);
 $('saveCheckin').onclick=()=>{
   const sleep=$('ciSleep').value,stress=$('ciStress').value,mood=$('ciMood').value,alone=$('ciAlone').value,lonely=$('ciLonely').value,bored=$('ciBored').value,phone=$('ciPhone').value,exam=$('ciExam').value,exercise=$('ciExercise').value,productive=$('ciProductive').value;
   if(sleep===''||!Number.isFinite(+sleep)||+sleep<0||+sleep>24||!stress||!mood||!alone||!lonely||!bored||!phone||!exam||!exercise||!productive)return alert(T('Fill in each check-in field first.','চেক-ইনের প্রতিটি তথ্য পূরণ করুন।'));
-  checkins[key(now)]={sleep:+sleep,stress:+stress,mood:+mood,alone:alone==='yes',lonely:lonely==='yes',bored:bored==='yes',phone:phone==='yes',exam:exam==='yes',exercise:exercise==='yes',productive:productive==='yes',riskTime:$('ciTime').value};
+  const _e=$('ciEnergy').value,_cl=$('ciClarity').value,_in=$('ciInterest').value;checkins[key(now)]={sleep:+sleep,stress:+stress,mood:+mood,alone:alone==='yes',lonely:lonely==='yes',bored:bored==='yes',phone:phone==='yes',exam:exam==='yes',exercise:exercise==='yes',productive:productive==='yes',riskTime:$('ciTime').value,energy:_e?+_e:null,clarity:_cl?+_cl:null,interest:_in?+_in:null,sleepQuality:$('ciSleepQuality').value,bedTime:$('ciBedTime').value};
   write(CKEY,checkins);invalidate();render();
 };
 $('reminder').onclick=()=>{
@@ -866,13 +1015,15 @@ $('planList').onclick=e=>{
   const i=Number(e.target.dataset.planDel);if(!Number.isInteger(i)||i<0)return;
   cfg.plans=planRules().filter((_,j)=>j!==i);write(SKEY,cfg);render();
 };
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({days:data,log,checkins,predictions,highrisk,recovery,acts:cfg.acts,letter:cfg.letter,plans:cfg.plans})],{type:'application/json'}));a.download='streakreport-backup.json';a.click()};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({days:data,log,checkins,predictions,highrisk,recovery,rests,returns,acts:cfg.acts,letter:cfg.letter,plans:cfg.plans})],{type:'application/json'}));a.download='streakreport-backup.json';a.click()};
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text()),d=clean(j.days||j),l=cleanLog(j.log),hr=cleanHighrisk(j.highrisk);if(!Object.keys(d).length&&!l.length&&!hr.length)throw 0;
 data={...data,...d};log=[...new Map([...log,...l].map(e=>[e.id,e])).values()];write(LKEY,log);
 checkins={...checkins,...cleanCheckins(j.checkins)};write(CKEY,checkins);
 predictions={...predictions,...cleanPredictions(j.predictions)};write(PKEY,predictions);
 if(hr.length){highrisk=[...new Map([...highrisk,...hr].map(e=>[e.id,e])).values()];write(HRKEY,highrisk)}
+if(Array.isArray(j.rests)){rests=[...rests,...cleanRests(j.rests)];write(RESTKEY,rests)}
+if(Array.isArray(j.returns)){returns=[...returns,...cleanReturns(j.returns)];write(RETKEY,returns)}
 if(j.recovery&&typeof j.recovery==='object'){const r=cleanRecovery(j.recovery);recovery={...recovery,bestDays:Math.max(recovery.bestDays,r.bestDays),completedCycles:Math.max(recovery.completedCycles,r.completedCycles),dailyLogs:{...r.dailyLogs,...recovery.dailyLogs},startDate:recovery.startDate||r.startDate};write(RKEY,recovery)}
 if(arr(j.acts).length&&!cfg.acts)cfg.acts=arr(j.acts);if(str(j.letter)&&!cfg.letter)cfg.letter=str(j.letter);
 if(!planRules().length&&Array.isArray(j.plans))cfg.plans=j.plans.filter(p=>p&&['alone','lonely','bored','phone','stress','sleep','mood','exam'].includes(p.when)&&typeof p.then==='string').slice(0,20).map(p=>({when:p.when,then:p.then.slice(0,160)}));
