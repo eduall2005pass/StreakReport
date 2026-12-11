@@ -320,7 +320,7 @@ label{display:block;margin-top:14px;font-size:13px;font-weight:500;color:var(--m
   <div class="row"><button class="primary" id="unlock">Unlock</button></div>
 </div></div>
 
-<script src="analysis.js"></script>
+<script src="analysis.js?v=20261211b"></script>
 <script>
 const KEY='streakreport.v1', $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -654,7 +654,7 @@ $('hrHappenedBtn').onclick=()=>finishHr('happened');
 // ---------- Analysis & Warnings ----------
 function getAnalysis(){
   if(!cachedSmart){
-    cachedSmart=StreakAnalysis.analyze({days:data,checkins,log,highrisk,today:key(now)});cachedSmart.recoveryLab=StreakAnalysis.analyzeRecoveryLab({checkins,highrisk,rests,returns,today:key(now)});
+    cachedSmart=StreakAnalysis.analyze({days:data,checkins,log,highrisk,today:key(now)});cachedSmart.recoveryLab=typeof StreakAnalysis.analyzeRecoveryLab==='function'?StreakAnalysis.analyzeRecoveryLab({checkins,highrisk,rests,returns,today:key(now)}):{checkinDays:0,preliminary:true,avgEnergy:null,avgClarity:null,avgInterest:null,lowEnergyDays7:0,unrefreshingSleep7:0,returnCount:0,avgReturnMin:null,restTotal:0,restEasy:0,topState:null,topContext:null};
   }
   return cachedSmart;
 }
@@ -754,7 +754,7 @@ function factorLabel(key,a){
 
 // ---------- Phase 2: High-Risk 24h Chart + In-Bed vs Out-of-Bed + Coping + 30-min Calendar Reminder ----------
 function renderHighRiskAnalysis(smart){
-  const hr=smart.highRisk;
+  const hr=smart.highRisk||{hours:Array.from({length:24},(_,h)=>({hour:h,total:0,happened:0,handled:0})),inBed:{total:0,happened:0},outBed:{total:0,happened:0},actions:[],peakHour:null,preliminary:true,todayCount:0,avg7:null,dailyTrend:'none'};
   const maxH=Math.max(1,...hr.hours.map(x=>x.total));
   const bars=hr.hours.map((x,i)=>{
     const h=Math.round((x.total/maxH)*54);
@@ -815,7 +815,7 @@ function compareRow(item){
 }
 
 function renderInsightsTab(smart,forecast){
-  renderHighRiskAnalysis(smart);
+  try{renderHighRiskAnalysis(smart)}catch(e){console.error(e)}
   const lab=smart.recoveryLab;
   const f1=v=>v===null?'–':v.toFixed(1)+'/5';
   const rAvg=lab.avgReturnMin===null?'–':Math.round(lab.avgReturnMin)+'m';
