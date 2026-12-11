@@ -17,7 +17,7 @@ small,.mute{color:var(--mute);font-size:12.5px;font-weight:400}
 .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tab{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-button{font:500 14px Roboto,system-ui,sans-serif;color:var(--text);background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button{font:500 14px Roboto,system-ui,sans-serif;color:var(--text);background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}button svg,button i{pointer-events:none}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 button:disabled{opacity:.35;cursor:default}
 .row{display:flex;gap:10px;margin-top:14px}.row button{flex:1}
@@ -32,6 +32,8 @@ button:disabled{opacity:.35;cursor:default}
 .week b{display:grid;place-items:center;width:24px;height:24px;margin:5px auto 0;border-radius:50%;border:1.5px solid #3b4553;font-size:12px}
 .week b.c{background:var(--green);border-color:var(--green);color:#fff}.week b.x{border-color:var(--red);color:var(--red)}
 #ok.on{background:var(--green);border-color:var(--green);color:#04251a}#no.on{background:#f8717122;border-color:var(--red);color:var(--red)}
+#hrBedYes.on,#hrBedNo.on{background:#10b98122;border-color:var(--green);color:var(--green);font-weight:600}
+.err{border-color:var(--red)!important}.errtxt{color:var(--red);display:block;margin-top:6px}
 .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .tiles div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .tiles b{display:block;font-size:21px;font-weight:700}
@@ -77,7 +79,7 @@ summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--mute)}
 .list{padding:0;overflow:hidden}.list button{width:100%;justify-content:flex-start;gap:14px;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:15px 16px;text-align:left}.list button:first-child{border:0}.list small{display:block}
 .bottom{position:fixed;left:0;right:0;bottom:0;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);max-width:480px;margin:auto;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
 .bottom button{flex-direction:column;gap:3px;background:none;border:0;padding:2px;font-size:12px;color:var(--mute)}.bottom button[aria-current=page]{color:var(--green)}.bottom .i{width:23px;height:23px}
-.sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px 16px 32px;z-index:5}.sheet>div{max-width:480px;margin:auto}
+.sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px 16px calc(36px + env(safe-area-inset-bottom));z-index:5}.sheet>div{max-width:480px;margin:auto}
 .sheet h2{font-size:20px;margin-bottom:4px}
 textarea,input{width:100%;font:15px Roboto,system-ui,sans-serif;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:6px}
 label{display:block;margin-top:14px;font-size:13px;font-weight:500;color:var(--mute)}
@@ -216,7 +218,7 @@ label{display:block;margin-top:14px;font-size:13px;font-weight:500;color:var(--m
     <p class="mute">Add a plan for a situation that may raise your risk.</p>
     <label>If this applies<select id="planWhen"><option value="alone">I am alone</option><option value="lonely">I feel lonely</option><option value="bored">I feel bored</option><option value="phone">I use my phone at night</option><option value="stress">Stress is high</option><option value="sleep">I slept under 6 hours</option><option value="mood">My mood is low</option><option value="exam">I have exam pressure</option></select></label>
     <label>Then I will<input id="planThen" maxlength="160" placeholder="Put my phone in another room"></label>
-    <div class="row"><button class="primary" id="addPlan">Save plan</button></div>
+    <div class="row"><button type="button" class="primary" id="addPlan">Save plan</button></div><small id="planMsg" class="mute"></small>
     <div id="planList"></div>
   </section>
   <p class="mute" style="margin-top:12px">Your data stays in this browser only.</p>
@@ -297,7 +299,7 @@ label{display:block;margin-top:14px;font-size:13px;font-weight:500;color:var(--m
   <div id="actWrap"><label id="actLabel">What helped?</label><div class="chips" id="fAct"></div></div>
   <label>Your note<textarea id="fNote" rows="4" placeholder="What happened, and how do you feel now?"></textarea></label>
   <label>Next time I will<textarea id="fPlan" rows="2"></textarea></label>
-  <div class="row"><button id="fCancel">Skip</button><button class="primary" id="fSave">Save</button></div>
+  <small id="fErr" class="errtxt" hidden></small><div class="row"><button type="button" id="fCancel">Skip</button><button type="button" class="primary" id="fSave">Save</button></div>
 </div></div>
 
 <div class="sheet" id="help" hidden><div>
@@ -315,9 +317,19 @@ label{display:block;margin-top:14px;font-size:13px;font-weight:500;color:var(--m
   <div class="row"><button id="pCancel">Cancel</button><button class="primary" id="pSave">Save</button></div>
 </div></div>
 
+<div class="sheet" id="pinSheet" hidden><div>
+  <h2 id="pinSheetTitle">PIN lock</h2>
+  <small id="pinSheetSub" class="mute"></small>
+  <label id="pinNewLbl">4–8 digit PIN<input type="password" inputmode="numeric" id="pinNew1" maxlength="8" autocomplete="off"></label>
+  <label id="pinConfLbl">Enter the PIN again<input type="password" inputmode="numeric" id="pinNew2" maxlength="8" autocomplete="off"></label>
+  <small id="pinErr" class="errtxt" hidden></small>
+  <div class="row"><button type="button" id="pinCancel">Cancel</button><button type="button" class="danger" id="pinOff" hidden>Turn off</button><button type="button" class="primary" id="pinSave">Save</button></div>
+</div></div>
+
 <div class="sheet" id="lock" hidden><div>
   <h2>Enter PIN</h2><input type="password" inputmode="numeric" id="pinIn" autocomplete="off">
-  <div class="row"><button class="primary" id="unlock">Unlock</button></div>
+  <small id="lockErr" class="errtxt" hidden></small>
+  <div class="row"><button type="button" class="primary" id="unlock">Unlock</button></div>
 </div></div>
 
 <script src="analysis.js?v=20261211b"></script>
@@ -346,7 +358,7 @@ const BNT={
 'Daily check-in':'প্রতিদিনের চেক-ইন','about 30 seconds':'প্রায় ৩০ সেকেন্ড','Sleep (hours)':'ঘুম (ঘণ্টা)','Stress (1–5)':'চাপ (১–৫)','Mood (1 low – 5 good)':'মন (১ খারাপ – ৫ ভালো)','Alone today?':'আজ একা ছিলেন?','Felt lonely?':'একা/নিঃসঙ্গ লেগেছে?','Felt bored?':'বোর লেগেছে?','Walked or exercised?':'হেঁটেছেন বা ব্যায়াম করেছেন?','Did a useful activity?':'কাজের কোনো কাজ করেছেন?','Phone at night?':'রাতে ফোন ব্যবহার?','Exam pressure?':'পরীক্ষার চাপ?','Hardest time tomorrow?':'আগামীকাল সবচেয়ে কঠিন সময়?','Not sure':'নিশ্চিত নই','Choose':'বাছুন','Yes':'হ্যাঁ','No':'না','Save check-in':'চেক-ইন সেভ','Add calendar reminder':'ক্যালেন্ডার রিমাইন্ডার যোগ','If–then plans':'যদি–তাহলে পরিকল্পনা','Add a plan for a situation that may raise your risk.':'ঝুঁকি বাড়াতে পারে এমন পরিস্থিতির জন্য পরিকল্পনা লিখুন।','If this applies':'যদি এটি ঘটে','I am alone':'আমি একা','I feel lonely':'আমার নিঃসঙ্গ লাগে','I feel bored':'আমার বোর লাগে','I use my phone at night':'আমি রাতে ফোন ব্যবহার করি','Stress is high':'চাপ বেশি','I slept under 6 hours':'৬ ঘণ্টার কম ঘুমিয়েছি','My mood is low':'মন খারাপ','I have exam pressure':'পরীক্ষার চাপ','Then I will':'তাহলে আমি করব','Save plan':'পরিকল্পনা সেভ','Put my phone in another room':'ফোন অন্য ঘরে রাখব','Download a daily 9 PM calendar reminder and import it into your calendar. A closed website cannot send its own notification.':'প্রতিদিন রাত ৯টার রিমাইন্ডার ফাইল নামিয়ে ক্যালেন্ডারে যোগ করুন। ওয়েবসাইট বন্ধ থাকলে নিজে থেকে notification পাঠাতে পারে না।',
 'Urge intensity (1–5, optional)':'ইচ্ছার তীব্রতা (১–৫, ঐচ্ছিক)','Urge duration in minutes (optional)':'ইচ্ছার স্থায়িত্ব মিনিটে (ঐচ্ছিক)','Not recorded':'লেখা হয়নি','What did you try?':'কী চেষ্টা করেছিলেন?',
 'Under 6 hours of sleep':'৬ ঘণ্টার কম ঘুম','High stress':'বেশি চাপ','Low mood':'মন খারাপ','Being alone':'একা থাকা','Feeling lonely':'নিঃসঙ্গ লাগা','Boredom':'বোর লাগা','Nighttime phone use':'রাতে ফোন ব্যবহার','Exam pressure':'পরীক্ষার চাপ','Exercise or walking':'ব্যায়াম বা হাঁটা','Productive activity':'কাজের কাজ','A fall in the previous 2 days':'আগের ২ দিনে relapse','Usual cycle window':'সাধারণ চক্রের সময়','0–2 days since previous fall':'আগের relapse-এর ০–২ দিন','3–7 days since previous fall':'আগের relapse-এর ৩–৭ দিন','8+ days since previous fall':'আগের relapse-এর ৮+ দিন',
-'Sunday':'রবিবার','Monday':'সোমবার','Tuesday':'মঙ্গলবার','Wednesday':'বুধবার','Thursday':'বৃহস্পতিবার','Friday':'শুক্রবার','Saturday':'শনিবার','12 AM–6 AM':'রাত ১২টা–ভোর ৬টা','6 AM–12 PM':'সকাল ৬টা–দুপুর ১২টা','12 PM–6 PM':'দুপুর ১২টা–সন্ধ্যা ৬টা','6 PM–12 AM':'সন্ধ্যা ৬টা–রাত ১২টা','Urges, coping & recovery':'urge, coping ও recovery',
+'Sunday':'রবিবার','Monday':'সোমবার','Tuesday':'মঙ্গলবার','Wednesday':'বুধবার','Thursday':'বৃহস্পতিবার','Friday':'শুক্রবার','Saturday':'শনিবার','12 AM–6 AM':'রাত ১২টা–ভোর ৬টা','6 AM–12 PM':'সকাল ৬টা–দুপুর ১২টা','12 PM–6 PM':'দুপুর ১২টা–সন্ধ্যা ৬টা','6 PM–12 AM':'সন্ধ্যা ৬টা–রাত ১২টা','12 AM – 6 AM':'রাত ১২টা–ভোর ৬টা','6 AM – 12 PM':'সকাল ৬টা–দুপুর ১২টা','12 PM – 6 PM':'দুপুর ১২টা–সন্ধ্যা ৬টা','6 PM – 12 AM':'সন্ধ্যা ৬টা–রাত ১২টা','4–8 digit PIN':'৪–৮ সংখ্যার PIN','Enter the PIN again':'আবার PIN দিন','Turn off':'বন্ধ করুন','Urges, coping & recovery':'urge, coping ও recovery',
 'Higher fall rate observed; association, not cause.':'নথিভুক্ত relapse হার বেশি; সম্পর্ক, কারণ নয়।','Lower rate in this sample; not proof of protection.':'এই নমুনায় হার কম; সুরক্ষার প্রমাণ নয়।','No stable difference detected.':'স্থিতিশীল পার্থক্য ধরা পড়েনি।','Too little comparable data; no label assigned.':'তুলনাযোগ্য তথ্য কম; কোনো তকমা দেওয়া হয়নি।',
 'Keep recording both clean and fall days. No individual recommendation is supported by enough comparable data yet.':'clean ও fall—দুই ধরনের দিনই লিখুন। ব্যক্তিগত পরামর্শ দেওয়ার মতো তুলনাযোগ্য তথ্য এখনো নেই।',
 'Make a plan for an earlier bedtime and protect your sleep window.':'আগে ঘুমানোর পরিকল্পনা করুন এবং ঘুমের সময়টুকু রক্ষা করুন।',
@@ -517,7 +529,7 @@ $('stopModeWrap').onclick=e=>{
     recovery.stopChecks[i]=!recovery.stopChecks[i];
     write(RKEY,recovery);renderStopMode();return;
   }
-  if(e.target.id==='endStopBtn'){
+  if(e.target.closest('#endStopBtn')){
     recovery.stopModeUntil=0;write(RKEY,recovery);renderStopMode();
   }
 };
@@ -556,7 +568,7 @@ function renderRecovery(){
   </section>`;
 }
 $('recoveryWrap').onclick=e=>{
-  if(e.target.id==='startRecBtn'){recovery.startDate=key(now);write(RKEY,recovery);renderRecovery();return}
+  if(e.target.closest('#startRecBtn')){recovery.startDate=key(now);write(RKEY,recovery);renderRecovery();return}
   const eb=e.target.closest('[data-rec-e]');
   if(eb){
     const t=key(now),cur=recovery.dailyLogs[t]||{energy:null,tasks:[false,false,false]};
@@ -715,8 +727,14 @@ function renderPlans(ci){
   $('riskHome').insertAdjacentHTML('beforeend',`<section class="card" style="margin-top:12px"><h2>${title}</h2>${toShow.map(p=>`<p style="margin-top:4px"><span class="mute">${T('If','যদি')} ${T(names[p.when],bn[p.when])} →</span> <b>${esc(p.then)}</b></p>`).join('')}</section>`);
 }
 
+let checkinDirty=false,checkinDay='';
+document.querySelector('.checkgrid').addEventListener('input',()=>checkinDirty=true);
+document.querySelector('.checkgrid').addEventListener('change',e=>{checkinDirty=true;e.target.classList.remove('err')});
 function renderCheckin(){
-  const ci=checkins[key(now)];
+  const t=key(now);
+  if(checkinDirty&&checkinDay===t)return;
+  checkinDay=t;
+  const ci=checkins[t];
   $('ciSleep').value=ci?.sleep??'';$('ciStress').value=ci?.stress??'';$('ciMood').value=ci?.mood??'';
   $('ciAlone').value=ci?ci.alone?'yes':'no':'';$('ciPhone').value=ci?ci.phone?'yes':'no':'';$('ciExam').value=ci?ci.exam?'yes':'no':'';
   $('ciLonely').value=typeof ci?.lonely==='boolean'?ci.lonely?'yes':'no':'';
@@ -793,7 +811,7 @@ function renderHighRiskAnalysis(smart){
 }
 
 $('hrAnalysisCard').onclick=e=>{
-  if(e.target.id!=='hrReminderBtn')return;
+  if(!e.target.closest('#hrReminderBtn'))return;
   const h=Number($('hrRemindHour').value);
   let rHour=(h+23)%24,rMin=30;
   let d=new Date(now);
@@ -927,18 +945,28 @@ function openForm(t,date){
   $('fIntensity').value='';$('fDuration').value='';$('fNote').value=$('fPlan').value='';
   $('form').hidden=false;$('form').scrollTop=0;
 }
-$('form').addEventListener('click',e=>{if(e.target.closest('.chips'))if(e.target.tagName==='BUTTON')e.target.setAttribute('aria-pressed',e.target.classList.toggle('on'))});
+$('form').addEventListener('click',e=>{const b=e.target.closest('.chips button');if(b)b.setAttribute('aria-pressed',b.classList.toggle('on'))});
 $('fCancel').onclick=()=>$('form').hidden=true;
 $('fSave').onclick=()=>{
+  $('fErr').hidden=true;
   const date=$('fDate').value;tick();
-  if(!date||date>key(now))return alert(T('Choose a valid date.','সঠিক তারিখ দিন।'));
+  if(!date||date>key(now)){$('fErr').textContent=T('Choose a valid date.','সঠিক তারিখ দিন।');$('fErr').hidden=false;return}
   const duration=$('fDuration').value,intensity=$('fIntensity').value;
-  if(duration!==''&&(!Number.isInteger(+duration)||+duration<0||+duration>1440))return alert(T('Enter a duration between 0 and 1440 minutes.','সময় ০ থেকে ১৪৪০ মিনিটের মধ্যে দিন।'));
+  if(duration!==''&&(!Number.isInteger(+duration)||+duration<0||+duration>1440)){$('fErr').textContent=T('Enter a duration between 0 and 1440 minutes.','সময় ০ থেকে ১৪৪০ মিনিটের মধ্যে দিন।');$('fErr').hidden=false;return}
   log.push({id:newId(),type,date,time:$('fTime').value,place:picked('fPlace'),feel:picked('fFeel'),trig:picked('fTrig'),act:picked('fAct'),intensity:intensity?+intensity:null,duration:duration===''?null:+duration,note:$('fNote').value.trim(),plan:$('fPlan').value.trim()});
   write(LKEY,log);$('form').hidden=true;invalidate();
   if(type==='fall'){activateStopMode();resetRecoveryOnRelapse(date);set(date,'x')}else render();
 };
-$('list').onclick=e=>{const id=e.target.dataset.del;if(id&&confirm(T('Delete this note?','নোটটি মুছবেন?'))){log=log.filter(x=>x.id!==id);write(LKEY,log);invalidate();render()}};
+$('list').onclick=e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  const id=b.dataset.del;
+  if(b.dataset.armed!=='1'){
+    b.dataset.armed='1';b.textContent=T('Tap again to delete','নিশ্চিত করতে আবার চাপুন');b.style.color='var(--red)';
+    setTimeout(()=>{if(b.isConnected&&b.dataset.armed==='1'){b.dataset.armed='';b.textContent=T('Delete','মুছুন');b.style.color=''}},3000);
+    return;
+  }
+  log=log.filter(x=>x.id!==id);write(LKEY,log);invalidate();render();
+};
 $('addFall').onclick=()=>openForm('fall');$('addUrge').onclick=()=>openForm('urge');
 
 // ---------- SOS ----------
@@ -959,15 +987,26 @@ $('pSave').onclick=()=>{const en=Object.fromEntries(Object.entries(BNT).map(([a,
 const hash=async v=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('streakreport:'+v)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 function lock(){if(!cfg.pin)return;$('lock').hidden=false;document.querySelectorAll('main,.bottom,.sheet:not(#lock)').forEach(x=>x.style.visibility='hidden');$('pinIn').value=''}
 function open_(){$('lock').hidden=true;document.querySelectorAll('main,.bottom,.sheet').forEach(x=>x.style.visibility='')}
-$('unlock').onclick=async()=>{if(await hash($('pinIn').value)===cfg.pin)open_();else{alert(T('Wrong PIN','ভুল PIN'));$('pinIn').value=''}};
+$('unlock').onclick=async()=>{
+  $('lockErr').hidden=true;
+  if(await hash($('pinIn').value)===cfg.pin)open_();
+  else{$('lockErr').textContent=T('Wrong PIN','ভুল PIN');$('lockErr').hidden=false;$('pinIn').value=''}
+};
 $('pinIn').onkeydown=e=>{if(e.key==='Enter')$('unlock').click()};
-$('pinBtn').onclick=async()=>{
-  const v=prompt(cfg.pin?T('New PIN (leave empty to turn the lock off)','নতুন PIN দিন (লক বন্ধ করতে খালি রাখুন)'):T('Enter a 4–8 digit PIN. It cannot be recovered.','৪–৮ সংখ্যার PIN দিন। ভুলে গেলে ফেরত পাওয়া যাবে না।'));
-  if(v===null)return;
-  if(v===''){delete cfg.pin;write(SKEY,cfg);return alert(T('PIN lock is off.','PIN লক বন্ধ।'))}
-  if(!/^\d{4,8}$/.test(v))return alert(T('Use 4 to 8 digits.','4 থেকে 8টি সংখ্যা দিন।'));
-  if(prompt(T('Enter the PIN again','আবার PIN দিন'))!==v)return alert(T('The PINs did not match.','দুইবার মেলেনি।'));
-  cfg.pin=await hash(v);write(SKEY,cfg);alert(T('PIN lock is on.','PIN লক চালু।'));
+$('pinBtn').onclick=()=>{
+  $('pinNew1').value='';$('pinNew2').value='';$('pinErr').hidden=true;
+  $('pinOff').hidden=!cfg.pin;
+  $('pinSheetSub').textContent=cfg.pin?T('Enter a new 4–8 digit PIN or turn the lock off.','নতুন ৪–৮ সংখ্যার PIN দিন অথবা লক বন্ধ করুন।'):T('Enter a 4–8 digit PIN. It cannot be recovered.','৪–৮ সংখ্যার PIN দিন। ভুলে গেলে ফেরত পাওয়া যাবে না।');
+  $('pinSheet').hidden=false;$('pinSheet').scrollTop=0;
+};
+$('pinCancel').onclick=()=>$('pinSheet').hidden=true;
+$('pinOff').onclick=()=>{delete cfg.pin;write(SKEY,cfg);$('pinSheet').hidden=true};
+$('pinSave').onclick=async()=>{
+  $('pinErr').hidden=true;
+  const v=$('pinNew1').value.trim(),v2=$('pinNew2').value.trim();
+  if(!/^\d{4,8}$/.test(v)){$('pinErr').textContent=T('Use 4 to 8 digits.','৪ থেকে ৮টি সংখ্যা দিন।');$('pinErr').hidden=false;return}
+  if(v!==v2){$('pinErr').textContent=T('The PINs did not match.','দুইবার মেলেনি।');$('pinErr').hidden=false;return}
+  cfg.pin=await hash(v);write(SKEY,cfg);$('pinSheet').hidden=true;
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
 
@@ -986,13 +1025,24 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
 $('lang').onclick=()=>{lang=lang==='en'?'bn':'en';try{localStorage.setItem('streakreport.lang',lang)}catch(e){}applyLang();invalidate();render()};
 $('ok').onclick=()=>{tick();const t=key(now);set(t,data[t]==='c'?'':'c')};
 $('no').onclick=()=>{tick();const t=key(now),was=data[t]==='x';if(!was){activateStopMode();resetRecoveryOnRelapse(t);openForm('fall')}set(t,was?'':'x')};
-$('cal').onclick=e=>{const k=e.target.dataset.k;if(k)set(k,!data[k]?'c':data[k]==='c'?'x':'')};
+$('cal').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)set(b.dataset.k,!data[b.dataset.k]?'c':data[b.dataset.k]==='c'?'x':'')};
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1,12);render()};
 $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1,12);render()};
 $('saveCheckin').onclick=()=>{
+  const req=[['ciSleep',v=>v!==''&&Number.isFinite(+v)&&+v>=0&&+v<=24],['ciStress',Boolean],['ciMood',Boolean],['ciAlone',Boolean],['ciPhone',Boolean],['ciExam',Boolean]];
+  let missing=0;
+  req.forEach(([id,ok])=>{const el=$(id),v=ok(el.value);el.classList.toggle('err',!v);if(!v)missing++});
+  if(missing){
+    $('checkinStatus').style.color='var(--red)';
+    $('checkinStatus').textContent=T('Please fill in the highlighted fields (Sleep, Stress, Mood, Alone, Phone, Exam).','লাল চিহ্নিত ঘরগুলো পূরণ করুন (ঘুম, চাপ, মন, একা, ফোন, পরীক্ষা)।');
+    const first=document.querySelector('.checkgrid .err');if(first)first.focus();
+    return;
+  }
+  $('checkinStatus').style.color='';
   const sleep=$('ciSleep').value,stress=$('ciStress').value,mood=$('ciMood').value,alone=$('ciAlone').value,lonely=$('ciLonely').value,bored=$('ciBored').value,phone=$('ciPhone').value,exam=$('ciExam').value,exercise=$('ciExercise').value,productive=$('ciProductive').value;
-  if(sleep===''||!Number.isFinite(+sleep)||+sleep<0||+sleep>24||!stress||!mood||!alone||!lonely||!bored||!phone||!exam||!exercise||!productive)return alert(T('Fill in each check-in field first.','চেক-ইনের প্রতিটি তথ্য পূরণ করুন।'));
-  const _e=$('ciEnergy').value,_cl=$('ciClarity').value,_in=$('ciInterest').value;checkins[key(now)]={sleep:+sleep,stress:+stress,mood:+mood,alone:alone==='yes',lonely:lonely==='yes',bored:bored==='yes',phone:phone==='yes',exam:exam==='yes',exercise:exercise==='yes',productive:productive==='yes',riskTime:$('ciTime').value,energy:_e?+_e:null,clarity:_cl?+_cl:null,interest:_in?+_in:null,sleepQuality:$('ciSleepQuality').value,bedTime:$('ciBedTime').value};
+  const _e=$('ciEnergy').value,_cl=$('ciClarity').value,_in=$('ciInterest').value;
+  checkins[key(now)]={sleep:+sleep,stress:+stress,mood:+mood,alone:alone==='yes',lonely:lonely?lonely==='yes':null,bored:bored?bored==='yes':null,phone:phone==='yes',exam:exam==='yes',exercise:exercise?exercise==='yes':null,productive:productive?productive==='yes':null,riskTime:$('ciTime').value,energy:_e?+_e:null,clarity:_cl?+_cl:null,interest:_in?+_in:null,sleepQuality:$('ciSleepQuality').value,bedTime:$('ciBedTime').value};
+  checkinDirty=false;
   write(CKEY,checkins);invalidate();render();
 };
 $('reminder').onclick=()=>{
@@ -1008,11 +1058,14 @@ function reminderIcs(date,stamp,id){
   return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//StreakReport//Daily Check-in//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+id+'@streakreport','DTSTAMP:'+stamp,'DTSTART:'+key(date).replace(/-/g,'')+'T210000','RRULE:FREQ=DAILY','SUMMARY:'+icsText(T('StreakReport daily check-in','StreakReport প্রতিদিনের চেক-ইন')),'DESCRIPTION:'+icsText(T('Take 20 seconds to record sleep, stress, mood and context.','ঘুম, চাপ, মন ও দিনের অবস্থা লিখতে ২০ সেকেন্ড নিন।')),'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+icsText(T('Daily check-in','প্রতিদিনের চেক-ইন')),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
 }
 $('addPlan').onclick=()=>{
-  const then=$('planThen').value.trim();if(!then)return alert(T('Write the action for your plan.','পরিকল্পনার কাজটি লিখুন।'));
+  const then=$('planThen').value.trim();
+  if(!then){$('planThen').classList.add('err');$('planMsg').style.color='var(--red)';$('planMsg').textContent=T('Write the action for your plan.','পরিকল্পনার কাজটি লিখুন।');$('planThen').focus();return}
+  $('planThen').classList.remove('err');$('planMsg').style.color='';$('planMsg').textContent=T('Plan saved.','পরিকল্পনা সেভ হয়েছে।');
   cfg.plans=planRules();cfg.plans.push({when:$('planWhen').value,then:then.slice(0,160)});write(SKEY,cfg);$('planThen').value='';render();
 };
 $('planList').onclick=e=>{
-  const i=Number(e.target.dataset.planDel);if(!Number.isInteger(i)||i<0)return;
+  const b=e.target.closest('[data-plan-del]');if(!b)return;
+  const i=Number(b.dataset.planDel);if(!Number.isInteger(i)||i<0)return;
   cfg.plans=planRules().filter((_,j)=>j!==i);write(SKEY,cfg);render();
 };
 $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({days:data,log,checkins,predictions,highrisk,recovery,rests,returns,acts:cfg.acts,letter:cfg.letter,plans:cfg.plans})],{type:'application/json'}));a.download='streakreport-backup.json';a.click()};
