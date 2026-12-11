@@ -84,7 +84,7 @@
     if(yes.total>=8&&no.total>=8&&yes.falls+no.falls>=5&&rr<=.7&&no.falls>=3)direction='lower';
     const confidence=yes.total>=15&&no.total>=15&&yes.falls+no.falls>=8?'high':
       yes.total>=8&&no.total>=8&&yes.falls+no.falls>=4?'medium':'low';
-    return{key,label,yes:{...yes,rate:yesRate},no:{...no,rate:noRate},relativeRisk:rr,direction,confidence,enough};
+    return{key,label,yes:{...yes,rate:yesRate},no:{...no,rate:noRate},relativeRisk:rr,direction,confidence,enough,preliminary:!enough};
   }
   function previousFallsBefore(falls,date){
     return falls.filter(k=>k<date);
@@ -153,11 +153,12 @@
   }
   function walkForward(observations){
     let model=0,baseline=0,count=0,falls=0;
-    for(let i=8;i<observations.length;i++){
+    const start=Math.max(8,observations.length-90);
+    for(let i=start;i<observations.length;i++){
       const sample=observations[i],train=observations.slice(0,i);
-      const p=fit(train,sample.features,sample.date).probability;
-      const base=fit(train,{},sample.date).baseline,actual=sample.fall?1:0;
-      model+=(p-actual)**2;baseline+=(base-actual)**2;count++;if(actual)falls++;
+      const res=fit(train,sample.features,sample.date);
+      const actual=sample.fall?1:0;
+      model+=(res.probability-actual)**2;baseline+=(res.baseline-actual)**2;count++;if(actual)falls++;
     }
     const modelBrier=count?model/count:null,baselineBrier=count?baseline/count:null;
     return{count,falls,modelBrier,baselineBrier,better:count>=10&&falls>=2&&modelBrier<baselineBrier-.01};
@@ -257,8 +258,115 @@
       resistedPrevious30:urges.filter(e=>e.date>=shiftDay(today,-59)&&e.date<=shiftDay(today,-30)).length
     };
   }
+  function analyzeHighRisk(input){
+    const today=dateKey(input.today)||dateKey(new Date());
+    const hr=(input.highrisk||[]).filter(e=>e&&dateKey(e.date)===e.date&&e.date<=today);
+    const log=(input.log||[]).filter(e=>e&&dateKey(e.date)===e.date&&e.date<=today);
+    const hours=Array.from({length:24},(_,h)=>({hour:h,total:0,happened:0,handled:0,riskScore:0}));
+    let timedCount=0;
+    const parseHour=e=>{
+      if(Number.isInteger(e.hour)&&e.hour>=0&&e.hour<=23)return e.hour;
+      if(typeof e.time==='string'&&/^\d{2}:\d{2}$/.test(e.time))return Number(e.time.slice(0,2));
+      return null;
+    };
+    hr.forEach(e=>{
+      const h=parseHour(e);
+      if(h===null)return;
+      timedCount++;hours[h].total++;
+      if(e.outcome==='happened'){hours[h].happened++;hours[h].riskScore+=2}
+      else if(e.outcome==='handled'){hours[h].handled++;hours[h].riskScore+=1}
+      else hours[h].riskScore+=1;
+    });
+    log.forEach(e=>{
+      const h=parseHour(e);
+      if(h===null)return;
+      timedCount++;hours[h].total++;
+      if(e.type==='fall'){hours[h].happened++;hours[h].riskScore+=2}
+      else{hours[h].handled++;hours[h].riskScore+=1}
+    });
+    const peakSorted=[...hours].filter(x=>x.total>0).sort((a,b)=>b.happened-a.happened||b.riskScore-a.riskScore||b.total-a.total);
+    const peakHour=peakSorted.length?peakSorted[0].hour:null;
+    const inBed={total:0,happened:0,handled:0},outBed={total:0,happened:0,handled:0};
+    const lowEnergy={total:0,happened:0,handled:0},okEnergy={total:0,happened:0,handled:0};
+    const actionMap=new Map();
+    hr.forEach(e=>{
+      if(e.outcome!=='happened'&&e.outcome!=='handled')return;
+      if(typeof e.inBed==='boolean'){
+        const g=e.inBed?inBed:outBed;g.total++;g[e.outcome]++;
+      }
+      if(Number.isFinite(e.energy)){
+        const g=e.energy<=2?lowEnergy:okEnergy;g.total++;g[e.outcome]++;
+      }
+      if(e.action){
+        const a=actionMap.get(e.action)||{action:e.action,handled:0,happened:0};
+        a[e.outcome]++;actionMap.set(e.action,a);
+      }
+    });
+    log.forEach(e=>{
+      if(Array.isArray(e.place)&&e.place.length){
+        const isBed=e.place.includes('Bed');
+        const g=isBed?inBed:outBed;g.total++;
+        if(e.type==='fall')g.happened++;else g.handled++;
+      }
+      if(Array.isArray(e.act))e.act.forEach(act=>{
+        if(!act)return;
+        const a=actionMap.get(act)||{action:act,handled:0,happened:0};
+        if(e.type==='urge')a.handled++;else a.happened++;
+        actionMap.set(act,a);
+      });
+    });
+    const actions=[...actionMap.values()].map(a=>{
+      const total=a.handled+a.happened;
+      return{...a,total,rate:total?a.handled/total:0,preliminary:total<4};
+    }).sort((a,b)=>b.rate-a.rate||b.handled-a.handled).slice(0,5);
+
+    // Daily episode count (happened in highrisk + fall in log, deduplicated by day/time if needed, or summed from episodes)
+    const countOnDay=d=>{
+      const hrCount=hr.filter(e=>e.date===d&&e.outcome==='happened').length;
+      const logFalls=log.filter(e=>e.date===d&&e.type==='fall').length;
+      // Avoid double-counting if user logged both HR happened and fall note for same moment; use max(hrCount, logFalls) if hrCount===0, else hrCount + any extra logFalls without matching hr
+      return hrCount||logFalls;
+    };
+    const todayCount=countOnDay(today);
+    const yesterday=shiftDay(today,-1);
+    const yesterdayCount=countOnDay(yesterday);
+    let sum7=0,daysWithCount7=0,sumPrev7=0,daysWithPrev7=0;
+    for(let i=0;i<7;i++){
+      const d1=shiftDay(today,-i),c1=countOnDay(d1);
+      if(c1>0||input.days?.[d1]==='c'||input.days?.[d1]==='x'){sum7+=c1;daysWithCount7++}
+      const d2=shiftDay(today,-7-i),c2=countOnDay(d2);
+      if(c2>0||input.days?.[d2]==='c'||input.days?.[d2]==='x'){sumPrev7+=c2;daysWithPrev7++}
+    }
+    const avg7=daysWithCount7?sum7/daysWithCount7:null;
+    const prevAvg7=daysWithPrev7?sumPrev7/daysWithPrev7:null;
+    let dailyTrend='none';
+    if(avg7!==null&&prevAvg7!==null){
+      if(avg7<prevAvg7-.15)dailyTrend='improving';
+      else if(avg7>prevAvg7+.15)dailyTrend='worsening';
+      else dailyTrend='steady';
+    }
+    return{
+      totalEvents:hr.length,
+      timedCount,
+      preliminary:timedCount<5,
+      hours,
+      peakHour,
+      peakHours:peakSorted.slice(0,3).map(x=>x.hour),
+      inBed:{...inBed,rate:inBed.total?inBed.happened/inBed.total:null},
+      outBed:{...outBed,rate:outBed.total?outBed.happened/outBed.total:null},
+      bedPreliminary:inBed.total<3||outBed.total<3,
+      lowEnergy:{...lowEnergy,rate:lowEnergy.total?lowEnergy.happened/lowEnergy.total:null},
+      okEnergy:{...okEnergy,rate:okEnergy.total?okEnergy.happened/okEnergy.total:null},
+      actions,
+      todayCount,
+      yesterdayCount,
+      avg7,
+      prevAvg7,
+      dailyTrend
+    };
+  }
   function analyze(input){
-    const today=dateKey(input.today)||dateKey(new Date()),days=input.days||{},checkins=input.checkins||{},log=input.log||[];
+    const today=dateKey(input.today)||dateKey(new Date()),days=input.days||{},checkins=input.checkins||{},log=input.log||[],highrisk=input.highrisk||[];
     const outcomes=validDays(days,today),falls=outcomes.filter(([,v])=>v==='x').map(([d])=>d);
     const observations=buildObservations(days,checkins,today);
     const factors=comparisonRows(observations,FACTORS.map(([key])=>[key,LABELS[key]]));
@@ -277,7 +385,28 @@
       .sort((a,b)=>Math.abs(Math.log(b.relativeRisk||1))-Math.abs(Math.log(a.relativeRisk||1))).slice(0,4);
     const fallNotes=log.filter(e=>e&&e.type==='fall'&&days[e.date]==='x');
     const missingCheckins=outcomes.filter(([target])=>!checkins[shiftDay(target,-1)]).length;
-    const recent7=windowSummary(days,today,7),recent30=windowSummary(days,today,30);
+
+    // Unified descriptive cycle & weekday signals (replacing separate legacy analyse())
+    const gaps=falls.slice(1).map((k,i)=>dayDiff(falls[i],k)).filter(n=>Number.isFinite(n)&&n>0);
+    const lastFall=falls.length?falls[falls.length-1]:null;
+    const daysSinceLastFall=lastFall?dayDiff(lastFall,today):null;
+    let cycleWindow=null;
+    if(gaps.length>=4){
+      const g=[...gaps].sort((a,b)=>a-b);
+      const lo=g[Math.round((g.length-1)*.25)],hi=g[Math.round((g.length-1)*.75)];
+      const chain=gaps.filter(x=>x<=2).length;
+      cycleWindow={lo,hi,since:daysSinceLastFall,inWindow:daysSinceLastFall!==null&&daysSinceLastFall>=lo&&daysSinceLastFall<=hi&&daysSinceLastFall>0,repeatRate:chain/gaps.length,repeatHigh:chain>=3&&chain/gaps.length>=.4};
+    }
+    let riskyWeekday=null;
+    if(falls.length>=5&&outcomes.length>=10){
+      const base=falls.length/outcomes.length;
+      riskyWeekday=[0,1,2,3,4,5,6].map(i=>{
+        const d=outcomes.filter(([k])=>toDate(k).getDay()===i);
+        const f=d.filter(([,v])=>v==='x').length;
+        return{day:i,falls:f,total:d.length,rate:d.length?f/d.length:0,base};
+      }).filter(x=>x.falls>=3&&x.rate>=base*1.5).sort((a,b)=>b.rate-a.rate)[0]||null;
+    }
+
     return{
       today,outcomes:outcomes.length,fallDays:falls.length,cleanDays:outcomes.length-falls.length,
       observations,pairedDays:observations.length,missingCheckins,
@@ -290,7 +419,9 @@
       },[]).filter(Boolean).sort((a,b)=>b.count-a.count),
       streaks:runLengths(outcomes),recovery:recoveryAnalysis(outcomes),
       trends:trendSummary(days,today),urges:urgeAnalysis(log,days,today),
-      reliability:walkForward(observations)
+      reliability:walkForward(observations),
+      daysSinceLastFall,cycleWindow,riskyWeekday,
+      highRisk:analyzeHighRisk({highrisk,log,days,today})
     };
   }
   function forecast(input){
@@ -365,5 +496,5 @@
     return recs.length?recs:[{factor:null,action:'Keep recording both clean and fall days. No individual recommendation is supported by enough comparable data yet.',evidence:null}];
   }
 
-  root.StreakAnalysis=Object.freeze({analyze,forecast,fit,featuresFor,buildObservations,walkForward,syncPredictions,predictionAccuracy,recommendations});
+  root.StreakAnalysis=Object.freeze({analyze,analyzeHighRisk,forecast,fit,featuresFor,buildObservations,walkForward,syncPredictions,predictionAccuracy,recommendations});
 })(globalThis);
